@@ -104,6 +104,7 @@ func recentRepos() []string {
 }
 
 func (w *welcome) view(c *ui.Context) {
+	applyFontTheme(c)
 	defer w.cloneView(c)
 	defer w.connectView(c)
 	defer w.cred.view(c)
@@ -140,7 +141,7 @@ func (w *welcome) body(c *ui.Context) {
 		ui.Column(c).Grow(1).Basis(0).Padding(0, 28, 28, 28).Gap(18).Children(func() {
 			ui.Column(c).Gap(6).AlignItems(ui.Center).Children(func() {
 				ui.Image(c, icon).Size(96, 96)
-				ui.Text(c, "MyGit").FontSize(24).Bold()
+				ui.Text(c, "MyGit").FontSize(uiSize(24)).Bold()
 				ui.Text(c, loc.Tagline()).TextColor(t.TextMuted)
 			})
 			w.dropZone(c)
@@ -161,7 +162,7 @@ func (w *welcome) body(c *ui.Context) {
 			if w.unsafe != "" {
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, loc.TrustHint()).
-						FontSize(12).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
+						FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
 					if ui.PrimaryButton(c, loc.TrustOpen()).Clicked() {
 						dir := w.unsafe
 						if err := git.Trust(dir); err != nil {
@@ -183,14 +184,14 @@ func (w *welcome) recentList(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).Width(300).Shrink(0).Padding(0, 16, 20, 16).Gap(8).
 		BorderWidth(0, 0, 0, 1).BorderColor(t.Border).Children(func() {
-		ui.Row(c).Height(24).Padding(0, 0, 0, 10).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Height(uiDim(24)).Padding(0, 0, 0, 10).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, loc.Recent()).Bold().TextColor(t.TextMuted).Grow(1)
 			if len(w.recent) > 0 {
 				clear := ui.ButtonBase(c.Key("clear")).Padding(2, 6).Radius(5).Cursor(ui.CursorPointer).Label(loc.ClearRecent())
 				if clear.Hovered() {
 					clear.Background(t.Text.Alpha(0.12))
 				}
-				clear.Children(func() { ui.Text(c, loc.ClearRecent()).FontSize(12).TextColor(t.TextMuted) })
+				clear.Children(func() { ui.Text(c, loc.ClearRecent()).FontSize(uiSize(12)).TextColor(t.TextMuted) })
 				if clear.Clicked() {
 					clearRecent()
 					w.recent = nil
@@ -198,7 +199,7 @@ func (w *welcome) recentList(c *ui.Context) {
 			}
 		})
 		if len(w.recent) == 0 {
-			ui.Text(c, loc.NoRecent()).FontSize(12).TextColor(t.TextMuted).Wrap().Padding(0, 10)
+			ui.Text(c, loc.NoRecent()).FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap().Padding(0, 10)
 			return
 		}
 		ui.Scroll(c).Grow(1).Basis(0).Gap(2).Children(func() {
@@ -223,7 +224,7 @@ func (w *welcome) dropZone(c *ui.Context) {
 		zone.Background(t.SurfaceHover)
 	}
 	zone.Children(func() {
-		ui.Text(c, loc.DropZoneTitle()).FontSize(15).Bold()
+		ui.Text(c, loc.DropZoneTitle()).FontSize(uiSize(15)).Bold()
 		ui.Text(c, loc.DropZoneSubtitle()).TextColor(t.TextMuted)
 	})
 	if zone.Clicked() {
@@ -252,7 +253,7 @@ func (w *welcome) recentRow(c *ui.Context, location string) {
 		b.Children(func() {
 			ui.Column(c).Gap(2).Grow(1).Basis(0).Children(func() {
 				ui.Text(c, name).Bold().SingleLine()
-				ui.Text(c, where).FontSize(11).TextColor(t.TextMuted).SingleLine()
+				ui.Text(c, where).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine()
 			})
 		})
 		if b.Clicked() {
@@ -312,7 +313,7 @@ func dropHint(c *ui.Context) {
 	t := c.Theme()
 	ui.Column(c).Absolute().Top(8).Right(8).Bottom(8).Left(8).Center().Gap(6).Radius(14).
 		Background(t.Background.Alpha(0.88)).Border(2, t.Accent).BorderStyle(ui.BorderDashed).Children(func() {
-		ui.Text(c, loc.DropHintTitle()).FontSize(16).Bold()
+		ui.Text(c, loc.DropHintTitle()).FontSize(uiSize(16)).Bold()
 		ui.Text(c, loc.DropHintSubtitle()).TextColor(t.TextMuted)
 	})
 }

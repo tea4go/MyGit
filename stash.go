@@ -39,7 +39,7 @@ func (a *app) stashPanel(c *ui.Context) {
 			row := ui.Column(c).Padding(6, 10).Gap(2)
 			row.Children(func() {
 				ui.Text(c, s.Subject).SingleLine()
-				ui.Text(c, s.Ref+" · "+s.Time.Format("2006-01-02 15:04")).FontSize(11).TextColor(t.TextMuted)
+				ui.Text(c, s.Ref+" · "+s.Time.Format("2006-01-02 15:04")).FontSize(uiSize(11)).TextColor(t.TextMuted)
 			})
 			row.ContextMenu(func(m *ui.Menu) { a.stashMenu(m, s) })
 		}).Grow(1).Basis(0).Children(func() {

@@ -85,7 +85,7 @@ func toolbarSettings(c *ui.Context) {
 		}
 	})
 	ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, loc.ToolbarHint()).FontSize(11).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
+		ui.Text(c, loc.ToolbarHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
 		if ui.Button(c, loc.ToolbarDefault()).Disabled(prefs.Toolbar == nil).Clicked() {
 			prefs.Toolbar = nil
 			prefs.save()

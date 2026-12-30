@@ -146,7 +146,7 @@ func (a *app) composerView(c *ui.Context) {
 			if p.reply > 0 {
 				title = loc.ThreadReplyTitle(path.Base(p.draft.Path))
 			}
-			ui.Text(c, title).Bold().FontSize(14)
+			ui.Text(c, title).Bold().FontSize(uiSize(14))
 			ui.TextArea(c, &p.draft.Body).Placeholder(loc.CommentPlaceholder()).Label(loc.CommentPlaceholder()).Lines(4, 12).AutoFocus()
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {
 				if ui.Button(c, loc.Cancel()).Clicked() {
@@ -293,8 +293,8 @@ func (a *app) commentCard(c *ui.Context, i int) {
 	ui.Column(c).Fill().Padding(6, 12).Children(func() {
 		ui.Column(c).Grow(1).Padding(8, 10).Gap(4).Radius(8).Background(t.Surface).BorderWidth(1).BorderColor(t.Accent.Alpha(0.5)).Children(func() {
 			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, loc.CommentYours()).Bold().FontSize(11)
-				ui.Text(c, loc.CommentLines(cm.lines())).FontSize(11).TextColor(t.TextMuted)
+				ui.Text(c, loc.CommentYours()).Bold().FontSize(uiSize(11))
+				ui.Text(c, loc.CommentLines(cm.lines())).FontSize(uiSize(11)).TextColor(t.TextMuted)
 				ui.Box(c).Grow(1)
 				if iconButton(c.Key(i), "edit", loc.Edit()) {
 					a.composer = composer{open: true, draft: cm, editing: i}

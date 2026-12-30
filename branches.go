@@ -38,7 +38,7 @@ func (a *app) promptView(c *ui.Context) {
 	p := &a.prompt
 	ui.Modal(c, &p.open, func() {
 		ui.Column(c).Gap(12).Width(360).Children(func() {
-			ui.Text(c, p.title).Bold().FontSize(14)
+			ui.Text(c, p.title).Bold().FontSize(uiSize(14))
 			if p.note != "" {
 				ui.Text(c, p.note).TextColor(c.Theme().TextMuted).Wrap()
 			}
@@ -266,8 +266,8 @@ func sectionHeader(c *ui.Context, kind, title string, n int, searching bool) boo
 		Label(title).Cursor(ui.CursorPointer)
 	h.Children(func() {
 		ui.Icon(c, icons[icon]).Size(12, 12).TextColor(t.TextMuted)
-		ui.Text(c, title).FontSize(11).Bold().TextColor(t.TextMuted)
-		ui.Text(c, fmt.Sprint(n)).FontSize(11).TextColor(t.TextMuted)
+		ui.Text(c, title).FontSize(uiSize(11)).Bold().TextColor(t.TextMuted)
+		ui.Text(c, fmt.Sprint(n)).FontSize(uiSize(11)).TextColor(t.TextMuted)
 	})
 	if h.Clicked() && !searching {
 		if prefs.FoldedBranches == nil {
@@ -297,7 +297,7 @@ func currentNote(current bool) string {
 // after it.
 func branchRowElement(c *ui.Context, name, note string, current bool) ui.Element {
 	t := c.Theme()
-	row := ui.ButtonBase(c).Height(26).PaddingX(8).Gap(6).Radius(5).AlignItems(ui.Center).Label(name)
+	row := ui.ButtonBase(c).Height(uiDim(26)).PaddingX(8).Gap(6).Radius(5).AlignItems(ui.Center).Label(name)
 	if row.Hovered() {
 		row.Background(t.Text.Alpha(0.08))
 	}
@@ -309,7 +309,7 @@ func branchRowElement(c *ui.Context, name, note string, current bool) ui.Element
 		ui.Text(c, mark).Width(12).TextColor(t.Accent)
 		ui.Text(c, name).SingleLine().Grow(1).Basis(0)
 		if note != "" {
-			ui.Text(c, note).FontSize(11).TextColor(t.TextMuted).SingleLine()
+			ui.Text(c, note).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine()
 		}
 	})
 	return row

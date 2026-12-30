@@ -136,7 +136,7 @@ func (a *app) allFiles(c *ui.Context, files []allFile, open func(i int)) {
 		for i, f := range files {
 			section := ui.Column(c.Key(f.path))
 			section.Children(func() {
-				head := ui.ButtonBase(c.Key("head")).Height(30).Padding(0, 10).Gap(8).AlignItems(ui.Center).Justify(ui.Start).
+				head := ui.ButtonBase(c.Key("head")).Height(uiDim(30)).Padding(0, 10).Gap(8).AlignItems(ui.Center).Justify(ui.Start).
 					Background(t.Surface).BorderWidth(boolPx(i > 0), 0, 1, 0).BorderColor(t.Border).
 					Cursor(ui.CursorPointer).Tooltip(loc.AllOpenFile())
 				head.Children(func() {
@@ -144,10 +144,10 @@ func (a *app) allFiles(c *ui.Context, files []allFile, open func(i int)) {
 					if f.diff != nil {
 						added, deleted := f.diff.Stats()
 						if added > 0 {
-							ui.Text(c, fmt.Sprintf("+%d", added)).FontSize(11).TextColor(t.Success)
+							ui.Text(c, fmt.Sprintf("+%d", added)).FontSize(uiSize(11)).TextColor(t.Success)
 						}
 						if deleted > 0 {
-							ui.Text(c, fmt.Sprintf("-%d", deleted)).FontSize(11).TextColor(t.Danger)
+							ui.Text(c, fmt.Sprintf("-%d", deleted)).FontSize(uiSize(11)).TextColor(t.Danger)
 						}
 					}
 				})
@@ -158,6 +158,7 @@ func (a *app) allFiles(c *ui.Context, files []allFile, open func(i int)) {
 					ui.Text(c, f.note).TextColor(t.TextMuted).Padding(8, 12)
 					return
 				}
+				f.diff.Font = codeFont()
 				editor.DiffView(c.Key("diff"), f.diff).AlignSelf(ui.Stretch)
 			})
 			if i == reveal {

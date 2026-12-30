@@ -34,7 +34,7 @@ func (a *app) changeNav(c *ui.Context) {
 	// and moves the diff when it goes with the last change.
 	ui.Row(c).Gap(2).AlignItems(ui.Center).Shrink(0).Unselectable().Children(func() {
 		if text != "" {
-			ui.Text(c, text).FontSize(11).TextColor(color).Padding(0, 4, 0, 0).SingleLine()
+			ui.Text(c, text).FontSize(uiSize(11)).TextColor(color).Padding(0, 4, 0, 0).SingleLine()
 		}
 		if iconButton(c, "up", loc.PreviousChange()+" "+shiftKey("F7")) {
 			a.stepChange(true)

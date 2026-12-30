@@ -183,15 +183,16 @@ func (a *app) logRow(c *ui.Context, cm *git.Commit, row *graph.Row, lanes int, c
 	}
 	hash := func() {
 		if prefs.HistoryHash {
-			ui.Text(c, cm.Short()).Font("monospace").FontSize(11).TextColor(muted).Width(56).Tooltip(cm.Hash)
+			ui.Text(c, cm.Short()).Font(codeFontFamily()).FontSize(uiSize(11)).TextColor(muted).Width(uiDim(56)).Tooltip(cm.Hash)
 		}
 	}
-	ui.Row(c).Height(rowHeight).PaddingX(4).Gap(6).AlignItems(ui.Center).ContextMenu(func(m *ui.Menu) {
+	rh := uiRowHeight()
+	ui.Row(c).Height(rh).PaddingX(4).Gap(6).AlignItems(ui.Center).ContextMenu(func(m *ui.Menu) {
 		a.commitMenu(m, *cm)
 	}).Children(func() {
 		if lanes > 0 {
 			unpushed := a.unpushed[cm.Hash]
-			g := ui.Box(c).Size(float32(lanes*laneWidth+4), rowHeight).Draw(func(p *ui.Painter, r ui.Rect) {
+			g := ui.Box(c).Size(float32(lanes*laneWidth+4), rh).Draw(func(p *ui.Painter, r ui.Rect) {
 				drawRow(p, r, row, unpushed)
 			})
 			if unpushed {
@@ -210,8 +211,8 @@ func (a *app) logRow(c *ui.Context, cm *git.Commit, row *graph.Row, lanes int, c
 			refs()
 			hash()
 		}
-		ui.Text(c, cm.Author).TextColor(muted).SingleLine().Width(120)
-		ui.Text(c, cm.Time.Format("2006-01-02 15:04")).TextColor(muted).Font("monospace").FontSize(11).Width(110)
+		ui.Text(c, cm.Author).TextColor(muted).SingleLine().Width(uiDim(120))
+		ui.Text(c, cm.Time.Format("2006-01-02 15:04")).TextColor(muted).Font(codeFontFamily()).FontSize(uiSize(11)).Width(uiDim(110))
 	})
 }
 
@@ -333,7 +334,7 @@ func (a *app) compareChosen() bool {
 // says what it searches, and a button clearing it.
 func (a *app) searchField(c *ui.Context) {
 	t := c.Theme()
-	ui.Row(c).Width(280).Height(28).Gap(6).PaddingX(8).Radius(6).AlignItems(ui.Center).
+	ui.Row(c).Width(uiDim(280)).Height(uiDim(28)).Gap(6).PaddingX(8).Radius(6).AlignItems(ui.Center).
 		Background(t.Surface).Border(1, t.Border).Children(func() {
 		ui.Icon(c, icons["search"]).Size(13, 13).TextColor(t.TextMuted)
 		ui.TextInputBase(c, &a.search).Placeholder(loc.SearchPlaceholder(shortcut("F"))).Label(loc.SearchHistory()).

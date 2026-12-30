@@ -57,21 +57,25 @@ func (a *app) blameView(c *ui.Context, b *blame) {
 				a.detail.blame = nil
 			}
 		})
+		blameRowH := max(uiDim(20), codeFontSize()*1.5)
 		l := ui.List(c.Key("blame"), &b.list, len(b.lines), func(i int) {
 			ln := b.lines[i]
-			ui.Row(c).Height(20).Gap(8).PaddingX(8).AlignItems(ui.Center).Children(func() {
+			ui.Row(c).Height(blameRowH).Gap(8).PaddingX(8).AlignItems(ui.Center).Children(func() {
 				who, color := ln.Hash[:8], laneColor(int(ln.Hash[0])+int(ln.Hash[1]))
 				if ln.NotCommitted() {
 					who, color = loc.NotCommitted(), t.TextMuted
 				}
 				// A commit's lines show its hash on their first line only.
 				first := i == 0 || b.lines[i-1].Hash != ln.Hash
-				ui.Box(c).Size(3, 20).Background(color)
-				ui.Text(c, map[bool]string{true: who, false: ""}[first]).Font("monospace").FontSize(11).TextColor(color).Width(64)
-				ui.Text(c, map[bool]string{true: ln.Author, false: ""}[first]).FontSize(11).TextColor(t.TextMuted).SingleLine().Width(110)
-				ui.Text(c, map[bool]string{true: ln.Time.Format("2006-01-02"), false: ""}[first]).FontSize(11).TextColor(t.TextMuted).Width(72)
-				ui.Text(c, fmt.Sprint(i+1)).Font("monospace").FontSize(11).TextColor(t.TextMuted).Width(40).TextAlign(ui.End)
-				ui.Text(c, ln.Text).Font("monospace").FontSize(12).SingleLine().Grow(1).Basis(0)
+				ui.Box(c).Size(3, blameRowH).Background(color)
+				ui.Text(c, map[bool]string{true: who, false: ""}[first]).Font(codeFontFamily()).FontSize(uiSize(11)).TextColor(color).Width(uiDim(64))
+				ui.Text(c, map[bool]string{true: ln.Author, false: ""}[first]).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine().Width(uiDim(110))
+				ui.Text(c, map[bool]string{true: ln.Time.Format("2006-01-02"), false: ""}[first]).FontSize(uiSize(11)).TextColor(t.TextMuted).Width(uiDim(72))
+				ui.Text(c, fmt.Sprint(i+1)).Font(codeFontFamily()).FontSize(uiSize(11)).TextColor(t.TextMuted).Width(uiDim(40)).TextAlign(ui.End)
+				code := ui.Text(c, ln.Text).Font(codeFontFamily()).FontSize(codeFontSize()).SingleLine().Grow(1).Basis(0)
+				if prefs.CodeFontBold {
+					code.Bold()
+				}
 			}).Tooltip(ln.Summary)
 		}).Grow(1).Basis(0)
 		if l.Submitted() && b.sel >= 0 && b.sel < len(b.lines) {
@@ -193,7 +197,7 @@ func (a *app) pushView(c *ui.Context) {
 					target = loc.NewRemoteBranch(target)
 				}
 			}
-			ui.Text(c, loc.PushTitle(st.Branch, target)).Bold().FontSize(15)
+			ui.Text(c, loc.PushTitle(st.Branch, target)).Bold().FontSize(uiSize(15))
 			if len(a.remoteURLs) > 1 {
 				names := make([]string, len(a.remoteURLs))
 				for i, r := range a.remoteURLs {
@@ -260,7 +264,7 @@ func (a *app) outgoingList(c *ui.Context) {
 	ui.Text(c, count).TextColor(t.TextMuted)
 	several := len(p.commits) > 1
 	if several {
-		ui.Text(c, loc.PushPickHint()).FontSize(12).TextColor(t.TextMuted)
+		ui.Text(c, loc.PushPickHint()).FontSize(uiSize(12)).TextColor(t.TextMuted)
 	}
 	ui.List(c.Key("outgoing"), nil, len(p.commits), func(i int) {
 		cm := p.commits[i]
@@ -277,11 +281,11 @@ func (a *app) outgoingList(c *ui.Context) {
 			if several && i == p.upTo {
 				mark = "●"
 			}
-			ui.Text(c, mark).Width(12).FontSize(10).TextColor(t.Accent)
-			ui.Text(c, cm.Short()).Font("monospace").TextColor(t.Accent)
+			ui.Text(c, mark).Width(uiDim(12)).FontSize(uiSize(10)).TextColor(t.Accent)
+			ui.Text(c, cm.Short()).Font(codeFontFamily()).TextColor(t.Accent)
 			ui.Text(c, cm.Subject).SingleLine().Grow(1).Basis(0)
 			if kept {
-				ui.Text(c, loc.PushStaysLocal()).FontSize(11).TextColor(t.TextMuted)
+				ui.Text(c, loc.PushStaysLocal()).FontSize(uiSize(11)).TextColor(t.TextMuted)
 			}
 			ui.Text(c, cm.Author).TextColor(t.TextMuted)
 		})

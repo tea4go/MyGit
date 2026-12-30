@@ -61,9 +61,9 @@ func (w *welcome) connectView(c *ui.Context) {
 func (w *welcome) hostStep(c *ui.Context) {
 	p := &w.ssh
 	t := c.Theme()
-	ui.Text(c, loc.SshTitle()).Bold().FontSize(15)
+	ui.Text(c, loc.SshTitle()).Bold().FontSize(uiSize(15))
 	submit := ui.TextInput(c, &p.host).Placeholder(loc.SshHostPlaceholder()).Label(loc.SshHost()).AutoFocus().Submitted()
-	ui.Text(c, loc.SshHint()).FontSize(12).TextColor(t.TextMuted).Wrap()
+	ui.Text(c, loc.SshHint()).FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap()
 	w.connectStatus(c, loc.ConnectingTo(p.host))
 	ui.Row(c).Gap(8).Children(func() {
 		if len(p.hosts) > 0 {
@@ -108,7 +108,7 @@ func (w *welcome) folderStep(c *ui.Context) {
 	p := &w.ssh
 	t := c.Theme()
 	l := p.listing
-	ui.Text(c, loc.SshChoose(hostName(p.connected))).Bold().FontSize(15)
+	ui.Text(c, loc.SshChoose(hostName(p.connected))).Bold().FontSize(uiSize(15))
 	if ui.TextInput(c, &p.path).Label(loc.SshFolder()).Submitted() && !p.running {
 		w.browse(strings.TrimSpace(p.path))
 	}
@@ -150,7 +150,7 @@ func (w *welcome) folderStep(c *ui.Context) {
 // folderRow is a folder to go into, and a repository to open as well.
 func (w *welcome) folderRow(c *ui.Context, icon, name, dir string, repo bool) {
 	t := c.Theme()
-	row := ui.ButtonBase(c.Key(dir)).Height(30).Padding(0, 8).Gap(8).Radius(6).AlignItems(ui.Center).
+	row := ui.ButtonBase(c.Key(dir)).Height(uiDim(30)).Padding(0, 8).Gap(8).Radius(6).AlignItems(ui.Center).
 		Cursor(ui.CursorPointer).Label(name)
 	if row.Hovered() {
 		row.Background(t.SurfaceHover)
@@ -158,7 +158,7 @@ func (w *welcome) folderRow(c *ui.Context, icon, name, dir string, repo bool) {
 	row.Children(func() {
 		ui.Icon(c, icons[icon]).Size(15, 15)
 		ui.Text(c, name).SingleLine().Grow(1).Basis(0)
-		if repo && ui.Button(c.Key("open"), loc.SshOpen()).Height(22).Padding(0, 10).Disabled(w.ssh.running).Clicked() {
+		if repo && ui.Button(c.Key("open"), loc.SshOpen()).Height(uiDim(22)).Padding(0, 10).Disabled(w.ssh.running).Clicked() {
 			w.openFolder(dir)
 		}
 	})
@@ -183,7 +183,7 @@ func (w *welcome) connectStatus(c *ui.Context, running string) {
 		ui.Text(c, p.fail).TextColor(t.Danger).Wrap()
 		if p.unsafe != nil {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, loc.TrustHint()).FontSize(12).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
+				ui.Text(c, loc.TrustHint()).FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
 				if ui.PrimaryButton(c, loc.TrustOpen()).Tooltip(loc.TrustTooltip()).Clicked() {
 					w.trustAndOpen(*p.unsafe)
 				}

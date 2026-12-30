@@ -32,7 +32,7 @@ func (a *app) identityView(c *ui.Context) {
 	t := c.Theme()
 	ui.Modal(c, &d.open, func() {
 		ui.Column(c).Gap(10).Width(dialogWidth(c, 420)).Children(func() {
-			ui.Text(c, loc.IdentityTitle()).Bold().FontSize(15)
+			ui.Text(c, loc.IdentityTitle()).Bold().FontSize(uiSize(15))
 			ui.Text(c, loc.IdentityName()).Bold().TextColor(t.TextMuted)
 			ui.TextInput(c.Key("identity-name"), &d.id.Name).Label(loc.IdentityName()).Placeholder("Jane Doe")
 			ui.Text(c, loc.IdentityEmail()).Bold().TextColor(t.TextMuted)
@@ -42,7 +42,7 @@ func (a *app) identityView(c *ui.Context) {
 			if d.id.Global {
 				hint = loc.IdentityGlobalHint()
 			}
-			ui.Text(c, hint).FontSize(11).TextColor(t.TextMuted).Wrap()
+			ui.Text(c, hint).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 			ui.Row(c).Gap(8).Children(func() {
 				ui.Box(c).Grow(1)
 				if ui.Button(c, loc.Cancel()).Clicked() {

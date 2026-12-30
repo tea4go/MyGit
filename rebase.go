@@ -76,13 +76,13 @@ func (a *app) rebaseView(c *ui.Context) {
 	t := c.Theme()
 	ui.Modal(c, &p.open, func() {
 		ui.Column(c).Gap(10).Width(760).Height(520).Children(func() {
-			ui.Text(c, loc.RebaseTitle()).Bold().FontSize(15)
+			ui.Text(c, loc.RebaseTitle()).Bold().FontSize(uiSize(15))
 			ui.Text(c, loc.RebaseHint()).TextColor(t.TextMuted)
 			ui.List(c.Key("steps"), &p.list, len(p.steps), func(i int) {
 				s := &p.steps[i]
 				ui.Column(c).Padding(6, 4).Gap(6).Children(func() {
 					ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-						ui.Text(c, s.Hash[:8]).Font("monospace").TextColor(t.Accent)
+						ui.Text(c, s.Hash[:8]).Font(codeFontFamily()).TextColor(t.Accent)
 						subject := ui.Text(c, s.Subject).SingleLine().Grow(1).Basis(0)
 						if s.Action == git.Drop {
 							subject.TextColor(t.TextMuted)
@@ -282,7 +282,7 @@ func (a *app) rewordView(c *ui.Context) {
 	}
 	ui.Modal(c, &p.open, func() {
 		ui.Column(c).Gap(10).Width(560).Children(func() {
-			ui.Text(c, p.title).Bold().FontSize(15)
+			ui.Text(c, p.title).Bold().FontSize(uiSize(15))
 			ui.TextArea(c.Key("msg"), &p.message).Label(loc.RebaseNewMessage()).AutoFocus().Lines(4, 12)
 			if p.pushed {
 				ui.Text(c, loc.RewordPushed()).TextColor(c.Theme().Danger)

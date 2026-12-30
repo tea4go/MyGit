@@ -140,13 +140,13 @@ func (a *app) worktreeView(c *ui.Context) {
 	t := c.Theme()
 	ui.Modal(c, &d.open, func() {
 		ui.Column(c).Gap(10).Width(dialogWidth(c, 460)).Children(func() {
-			ui.Text(c, loc.WorktreeTitle(shortRev(d.rev))).Bold().FontSize(14)
+			ui.Text(c, loc.WorktreeTitle(shortRev(d.rev))).Bold().FontSize(uiSize(14))
 			if a.super != "" {
 				ui.Box(c).Padding(8, 10).Radius(6).Background(t.Accent.Alpha(0.1)).Children(func() {
 					ui.Text(c, loc.WorktreeSubmoduleInfo()).Wrap()
 				})
 			}
-			ui.Text(c, loc.WorktreeLocation()).FontSize(11).TextColor(t.TextMuted)
+			ui.Text(c, loc.WorktreeLocation()).FontSize(uiSize(11)).TextColor(t.TextMuted)
 			in := ui.TextInput(c, &d.dir).Label(loc.WorktreeLocation()).AutoFocus()
 			if in.Changed() {
 				d.placed = true
@@ -157,7 +157,7 @@ func (a *app) worktreeView(c *ui.Context) {
 				if d.needsBranch {
 					hint = loc.WorktreeBranchNeeded()
 				}
-				ui.Text(c, loc.WorktreeBranch()).FontSize(11).TextColor(t.TextMuted)
+				ui.Text(c, loc.WorktreeBranch()).FontSize(uiSize(11)).TextColor(t.TextMuted)
 				in := ui.TextInput(c, &d.branch).Label(loc.WorktreeBranch()).Placeholder(hint)
 				if in.Changed() && !d.placed {
 					d.dir = a.worktreeDir(cmp.Or(strings.TrimSpace(d.branch), shortRev(d.rev)))

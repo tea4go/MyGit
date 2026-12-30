@@ -51,7 +51,7 @@ func (a *app) foldedView(c *ui.Context, p *editor.FilePatch, show func()) {
 		ui.Text(c, loc.GeneratedFolded()).TextColor(t.TextMuted)
 		if p != nil {
 			added, deleted := patchStats(*p)
-			ui.Text(c, loc.GeneratedLines(added, deleted)).FontSize(11).TextColor(t.TextMuted)
+			ui.Text(c, loc.GeneratedLines(added, deleted)).FontSize(uiSize(11)).TextColor(t.TextMuted)
 		}
 		if ui.Button(c, loc.ShowDiff()).Clicked() {
 			show()

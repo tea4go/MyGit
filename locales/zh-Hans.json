@@ -665,5 +665,11 @@
   "toolbarHint": "窗口顶部显示的按钮及其顺序。“⋯”菜单始终保留。",
   "toolbarDefault": "恢复默认",
   "moveUp": "上移{name}",
-  "moveDown": "下移{name}"
+  "moveDown": "下移{name}",
+  "uiFont": "界面字体",
+  "uiFontSize": "界面字号",
+  "codeFont": "代码字体",
+  "codeFontSize": "代码字号",
+  "codeFontBold": "粗体",
+  "fontDefault": "默认"
 }

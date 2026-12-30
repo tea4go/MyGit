@@ -70,7 +70,7 @@ func (a *app) remotesView(c *ui.Context) {
 	t := c.Theme()
 	ui.Modal(c, &p.open, func() {
 		ui.Column(c).Gap(10).Width(560).Children(func() {
-			ui.Text(c, loc.Remotes()).Bold().FontSize(15)
+			ui.Text(c, loc.Remotes()).Bold().FontSize(uiSize(15))
 			if len(p.list) == 0 {
 				ui.Text(c, loc.RemotesNone()).TextColor(t.TextMuted)
 			}
@@ -78,7 +78,7 @@ func (a *app) remotesView(c *ui.Context) {
 				ui.Row(c.Key(r.Name)).Gap(8).AlignItems(ui.Center).Padding(4, 0).Children(func() {
 					ui.Column(c).Gap(2).Grow(1).Basis(0).Children(func() {
 						ui.Text(c, r.Name).Bold()
-						ui.Text(c, r.URL).FontSize(11).TextColor(t.TextMuted).SingleLine().Tooltip(r.URL)
+						ui.Text(c, r.URL).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine().Tooltip(r.URL)
 					})
 					if iconButton(c, "copy", loc.CopyURL()) {
 						a.copyText(r.URL)

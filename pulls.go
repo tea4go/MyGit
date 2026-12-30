@@ -120,7 +120,7 @@ func (a *app) pullsView(c *ui.Context) {
 	ui.Modal(c, &p.open, func() {
 		ui.Column(c).Width(600).Gap(10).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, loc.PullRequests()).Bold().FontSize(14)
+				ui.Text(c, loc.PullRequests()).Bold().FontSize(uiSize(14))
 				ui.Text(c, p.slug).TextColor(t.TextMuted)
 				ui.Box(c).Grow(1)
 				in := ui.TextInput(c, &p.number).Placeholder(loc.PullNumber()).Label(loc.PullNumber()).Width(120)
@@ -148,14 +148,14 @@ func (a *app) pullsView(c *ui.Context) {
 						row.Children(func() {
 							ui.Column(c).Gap(2).Grow(1).Children(func() {
 								ui.Row(c).Gap(8).Children(func() {
-									ui.Text(c, fmt.Sprintf("#%d", pr.Number)).Font("monospace").TextColor(t.Accent).Shrink(0)
+									ui.Text(c, fmt.Sprintf("#%d", pr.Number)).Font(codeFontFamily()).TextColor(t.Accent).Shrink(0)
 									ui.Text(c, pr.Title).Bold().SingleLine()
 								})
 								meta := fmt.Sprintf("%s · %s → %s", pr.User.Login, pr.Head.Label, pr.Base.Ref)
 								if pr.Draft {
 									meta += " · " + loc.PullDraft()
 								}
-								ui.Text(c, meta).FontSize(11).TextColor(t.TextMuted).SingleLine()
+								ui.Text(c, meta).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine()
 							})
 						})
 						if row.Clicked() {
@@ -257,7 +257,7 @@ func (a *app) pullHeader(c *ui.Context, pr *pullReview) {
 	p := pr.pull
 	ui.Column(c).Padding(8, 12).Gap(4).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, fmt.Sprintf("#%d", p.Number)).Font("monospace").TextColor(t.Accent).Shrink(0)
+			ui.Text(c, fmt.Sprintf("#%d", p.Number)).Font(codeFontFamily()).TextColor(t.Accent).Shrink(0)
 			ui.Text(c, p.Title).Bold().SingleLine().Grow(1).Basis(0)
 			if p.HTMLURL != "" && ui.Button(c, loc.PullBrowser()).Clicked() {
 				mygo.Shell.OpenExternal(p.HTMLURL)
@@ -388,7 +388,7 @@ func (a *app) threadCard(c *ui.Context, pr *pullReview, i int) {
 			if th.Resolved && !pr.expanded[root.ID] {
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 					ui.Badge(c, loc.ThreadResolved())
-					ui.Text(c, loc.ThreadSummary(root.User.Login, len(th.Comments))).FontSize(11).TextColor(t.TextMuted).Grow(1).SingleLine()
+					ui.Text(c, loc.ThreadSummary(root.User.Login, len(th.Comments))).FontSize(uiSize(11)).TextColor(t.TextMuted).Grow(1).SingleLine()
 					if ui.Button(c, loc.ThreadShow()).Clicked() {
 						pr.expanded[root.ID] = true
 					}
@@ -398,9 +398,9 @@ func (a *app) threadCard(c *ui.Context, pr *pullReview, i int) {
 			for _, cm := range th.Comments {
 				ui.Column(c).Gap(2).Children(func() {
 					ui.Row(c).Gap(6).Children(func() {
-						ui.Text(c, cm.User.Login).Bold().FontSize(11)
+						ui.Text(c, cm.User.Login).Bold().FontSize(uiSize(11))
 						if !cm.CreatedAt.IsZero() {
-							ui.Text(c, cm.CreatedAt.Local().Format("2006-01-02 15:04")).FontSize(11).TextColor(t.TextMuted)
+							ui.Text(c, cm.CreatedAt.Local().Format("2006-01-02 15:04")).FontSize(uiSize(11)).TextColor(t.TextMuted)
 						}
 					})
 					ui.Text(c, cm.Body).Wrap()
@@ -435,7 +435,7 @@ func (a *app) pendingCard(c *ui.Context, pr *pullReview, i int) {
 		ui.Column(c).Grow(1).Padding(8, 10).Gap(4).Radius(8).Background(t.Surface).BorderWidth(1).BorderColor(t.Warning.Alpha(0.6)).Children(func() {
 			ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 				ui.Badge(c, loc.CommentPending())
-				ui.Text(c, loc.CommentLines(cm.lines())).FontSize(11).TextColor(t.TextMuted)
+				ui.Text(c, loc.CommentLines(cm.lines())).FontSize(uiSize(11)).TextColor(t.TextMuted)
 				ui.Box(c).Grow(1)
 				if iconButton(c.Key(i), "edit", loc.Edit()) {
 					a.composer = composer{open: true, draft: cm, editing: i}
@@ -477,7 +477,7 @@ func (a *app) submitView(c *ui.Context) {
 	}
 	ui.Modal(c, &p.open, func() {
 		ui.Column(c).Width(480).Gap(12).Children(func() {
-			ui.Text(c, loc.SubmitReviewTitle(pr.pull.Number)).Bold().FontSize(14)
+			ui.Text(c, loc.SubmitReviewTitle(pr.pull.Number)).Bold().FontSize(uiSize(14))
 			if n := len(pr.pending); n > 0 {
 				ui.Text(c, loc.SubmitPending(n)).TextColor(c.Theme().TextMuted)
 			}

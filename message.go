@@ -237,7 +237,7 @@ func (d *settingsDialog) aiEntry(c *ui.Context) {
 		if prefs.AI.on() {
 			status = loc.AiStatusOn(strings.TrimSpace(prefs.AI.Model))
 		}
-		ui.Text(c, status).FontSize(12).TextColor(t.TextMuted).SingleLine().Grow(1).Basis(0)
+		ui.Text(c, status).FontSize(uiSize(12)).TextColor(t.TextMuted).SingleLine().Grow(1).Basis(0)
 		if ui.Button(c, loc.AiSetUp()).Clicked() {
 			d.ai.open = true
 		}
@@ -262,9 +262,9 @@ func (d *aiDialog) view(c *ui.Context) {
 	if ui.Modal(c, &d.open, func() {
 		_, h := c.Size()
 		ui.Column(c).Gap(12).Width(dialogWidth(c, 440)).Children(func() {
-			ui.Text(c, loc.AiSection()).Bold().FontSize(15)
+			ui.Text(c, loc.AiSection()).Bold().FontSize(uiSize(15))
 			ui.Scroll(c).MaxHeight(h-t.Space(40)).Gap(8).Padding(0, scrollbarRoom, 0, 0).Children(func() {
-				caption := func(text string) { ui.Text(c, text).FontSize(12).TextColor(t.TextMuted) }
+				caption := func(text string) { ui.Text(c, text).FontSize(uiSize(12)).TextColor(t.TextMuted) }
 				apis := []llm.API{llm.OpenAI, llm.Anthropic}
 				labels := []string{loc.ApiOpenAI(), "Anthropic"}
 				choice := labels[max(slices.Index(apis, s.API), 0)]
@@ -275,7 +275,7 @@ func (d *aiDialog) view(c *ui.Context) {
 				caption(loc.BaseURL())
 				ui.TextInput(c.Key("ai-base"), &s.BaseURL).Placeholder(loc.BaseURLPlaceholder(llm.DefaultBaseURL(s.API))).Label(loc.BaseURL())
 				ui.Checkbox(c.Key("ai-direct"), &s.Direct, loc.AiDirect())
-				ui.Text(c, loc.AiDirectHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+				ui.Text(c, loc.AiDirectHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 				caption(loc.Model())
 				ui.TextInput(c.Key("ai-model"), &s.Model).Placeholder(loc.ModelPlaceholder()).Label(loc.Model())
 				caption(loc.ApiKey())
@@ -294,13 +294,13 @@ func (d *aiDialog) view(c *ui.Context) {
 					}
 				})
 				if d.keyErr != "" {
-					ui.Text(c, d.keyErr).FontSize(11).TextColor(t.Danger).Wrap()
+					ui.Text(c, d.keyErr).FontSize(uiSize(11)).TextColor(t.Danger).Wrap()
 				}
 				// Said apart, where the key is typed: it stays on this computer.
-				ui.Text(c, loc.AiKeyNotice()).FontSize(11).Wrap()
+				ui.Text(c, loc.AiKeyNotice()).FontSize(uiSize(11)).Wrap()
 				caption(loc.AiInstructions())
 				ui.TextArea(c.Key("ai-instructions"), &s.Instructions).Lines(2, 6).Placeholder(loc.AiInstructionsPlaceholder()).Label(loc.AiInstructions())
-				ui.Text(c, loc.AiHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+				ui.Text(c, loc.AiHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 			})
 			ui.Row(c).Justify(ui.End).Children(func() {
 				if ui.PrimaryButton(c, loc.Done()).Clicked() {

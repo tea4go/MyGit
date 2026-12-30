@@ -609,6 +609,7 @@ func (m *merger) paneView(c *ui.Context, p int) {
 			}
 		}
 	}).Children(func() {
+		m.panes[p].Font = codeFont()
 		ed := editor.View(c.Key("editor"), m.panes[p]).FillWidth()
 		if p == paneResult {
 			ed.Bind(&m.focus)
@@ -672,7 +673,7 @@ func (m *merger) gutter(c *ui.Context, s conflict.Side) {
 				button := func(label, tip string) bool {
 					return ui.ButtonBase(c.Key(tip)).Size(16, m.lh-2).Radius(4).Center().Tooltip(tip).Label(tip).
 						Cursor(ui.CursorPointer).Background(t.Background).Children(func() {
-						ui.Text(c, label).FontSize(12).TextColor(chunkColor(t, ct, ch))
+						ui.Text(c, label).FontSize(uiSize(12)).TextColor(chunkColor(t, ct, ch))
 					}).Clicked()
 				}
 				first, second := func() {
@@ -712,6 +713,7 @@ func (m *merger) compareView(c *ui.Context) {
 			}
 		})
 		if m.compare != nil {
+			m.compare.Font = codeFont()
 			editor.DiffView(c.Key("base"), m.compare).Grow(1).FillWidth()
 		}
 	})
@@ -755,6 +757,7 @@ func (a *app) wholeConflictView(c *ui.Context, m *merger, kind string) {
 			if kind == "theirsDeleted" {
 				p = paneOurs
 			}
+			m.panes[p].Font = codeFont()
 			editor.View(c.Key("kept"), m.panes[p]).Grow(1).FillWidth()
 		}
 	})

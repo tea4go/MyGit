@@ -257,12 +257,12 @@ func zoomBar(c *ui.Context, z *imageZoom, box ui.Rect, scale float32) {
 			z.by(1/zoomStep, box.W/2, box.H/2, box.W, box.H)
 		}
 		label := fmt.Sprintf("%d%%", int(scale*100+0.5))
-		b := ui.ButtonBase(c.Key("fit")).Height(22).Padding(0, 6).Radius(5).Center().
+		b := ui.ButtonBase(c.Key("fit")).Height(uiDim(22)).Padding(0, 6).Radius(5).Center().
 			Tooltip(loc.ZoomFit()).Label(loc.ZoomFit()).Cursor(ui.CursorPointer)
 		if b.Hovered() {
 			b.Background(t.Text.Alpha(0.12))
 		}
-		b.Children(func() { ui.Text(c, label).FontSize(11).Font("monospace") })
+		b.Children(func() { ui.Text(c, label).FontSize(uiSize(11)).Font(codeFontFamily()) })
 		if b.Clicked() {
 			z.fit()
 		}
@@ -316,7 +316,7 @@ func pictureView(c *ui.Context, label string, p *picture, color ui.Color, scale 
 		ui.Box(c).Padding(6).Radius(8).BorderWidth(1).BorderColor(color.Alpha(0.5)).Background(t.Surface).Shrink(0).Children(func() {
 			ui.Image(c, p.bitmap).Size(float32(w)*scale, float32(h)*scale)
 		})
-		ui.Text(c, fmt.Sprintf("%d × %d · %s", w, h, byteSize(p.bytes))).FontSize(11).TextColor(t.TextMuted)
+		ui.Text(c, fmt.Sprintf("%d × %d · %s", w, h, byteSize(p.bytes))).FontSize(uiSize(11)).TextColor(t.TextMuted)
 	})
 }
 

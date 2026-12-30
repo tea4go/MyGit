@@ -120,7 +120,7 @@ func (a *app) paletteView(c *ui.Context) {
 			}
 			ui.Scroll(c).MaxHeight(380).Gap(1).Children(func() {
 				for i, it := range found {
-					row := ui.ButtonBase(c.Key(i)).Height(28).Padding(0, 10).Radius(6).Cursor(ui.CursorPointer)
+					row := ui.ButtonBase(c.Key(i)).Height(uiDim(28)).Padding(0, 10).Radius(6).Cursor(ui.CursorPointer)
 					chosen := i == p.sel
 					if chosen {
 						row.Background(t.Accent).TextColor(t.AccentText)
@@ -137,7 +137,7 @@ func (a *app) paletteView(c *ui.Context) {
 							if chosen {
 								muted = t.AccentText.Alpha(0.75)
 							}
-							ui.Text(c, it.hint).FontSize(11).TextColor(muted).SingleLine().Grow(1).Basis(0).TextAlign(ui.End)
+							ui.Text(c, it.hint).FontSize(uiSize(11)).TextColor(muted).SingleLine().Grow(1).Basis(0).TextAlign(ui.End)
 						})
 					})
 					if row.Clicked() {

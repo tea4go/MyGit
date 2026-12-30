@@ -317,6 +317,7 @@ func (ws *workspace) activate(i int) {
 }
 
 func (ws *workspace) view(c *ui.Context) {
+	applyFontTheme(c)
 	for _, a := range ws.apps { // a background repository's sync says too
 		a.showToast(c)
 	}
@@ -391,14 +392,14 @@ func (ws *workspace) hiddenRow(c *ui.Context) {
 	if len(hidden) == 0 {
 		return
 	}
-	b := ui.ButtonBase(c.Key("hidden")).Height(30).PaddingX(8).Gap(6).AlignItems(ui.Center).
+	b := ui.ButtonBase(c.Key("hidden")).Height(uiDim(30)).PaddingX(8).Gap(6).AlignItems(ui.Center).
 		Cursor(ui.CursorPointer).Label(loc.HiddenReposCount(len(hidden))).Tooltip(loc.HiddenReposTip())
 	if b.Hovered() {
 		b.Background(t.Text.Alpha(0.08))
 	}
 	b.Children(func() {
 		ui.Icon(c, icons["chevron-down"]).Size(12, 12).TextColor(t.TextMuted)
-		ui.Text(c, loc.HiddenReposCount(len(hidden))).FontSize(11).TextColor(t.TextMuted).Grow(1).Basis(0)
+		ui.Text(c, loc.HiddenReposCount(len(hidden))).FontSize(uiSize(11)).TextColor(t.TextMuted).Grow(1).Basis(0)
 	})
 	b.Menu(func(m *ui.Menu) {
 		for _, i := range hidden {
@@ -423,7 +424,7 @@ func (ws *workspace) section(c *ui.Context, i int, a *app) {
 	open := !ws.closed[dir]
 	sec := ui.Column(c.Key(dir)).BorderWidth(0, 0, 1, 0).BorderColor(t.Border)
 	sec.Children(func() {
-		head := ui.Row(c).Height(30).Padding(0, 6, 0, 4).Gap(5).AlignItems(ui.Center)
+		head := ui.Row(c).Height(uiDim(30)).Padding(0, 6, 0, 4).Gap(5).AlignItems(ui.Center)
 		if i == ws.active {
 			head.Background(t.Selection.Alpha(0.5))
 		}
@@ -441,9 +442,9 @@ func (ws *workspace) section(c *ui.Context, i int, a *app) {
 			if branch == "" {
 				branch = loc.Detached()
 			}
-			ui.Text(c, "⎇ "+branch).FontSize(11).TextColor(t.TextMuted).SingleLine().Grow(1).Basis(0)
+			ui.Text(c, "⎇ "+branch).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine().Grow(1).Basis(0)
 			if n := counts(st); n != "" {
-				ui.Text(c, n).FontSize(11).TextColor(t.TextMuted).Shrink(0)
+				ui.Text(c, n).FontSize(uiSize(11)).TextColor(t.TextMuted).Shrink(0)
 			}
 			if n := len(a.staged) + len(a.unstaged); n > 0 && !open {
 				ui.Badge(c, fmt.Sprint(n))

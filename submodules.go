@@ -90,7 +90,7 @@ func (a *app) submodulesRow(c *ui.Context) {
 	}
 	t := c.Theme()
 	ui.Row(c).Padding(6, 10).Gap(8).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, loc.SubmodulesEmpty(n)).FontSize(12).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
+		ui.Text(c, loc.SubmodulesEmpty(n)).FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap().Grow(1).Basis(0)
 		if ui.Button(c, loc.InitSubmodules()).Disabled(a.busy != "").Clicked() {
 			a.updateSubmodules()
 		}

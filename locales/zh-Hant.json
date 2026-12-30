@@ -665,5 +665,11 @@
   "toolbarHint": "視窗頂部顯示的按鈕及其順序。「⋯」選單始終保留。",
   "toolbarDefault": "恢復預設",
   "moveUp": "上移{name}",
-  "moveDown": "下移{name}"
+  "moveDown": "下移{name}",
+  "uiFont": "介面字體",
+  "uiFontSize": "介面字號",
+  "codeFont": "程式碼字體",
+  "codeFontSize": "程式碼字號",
+  "codeFontBold": "粗體",
+  "fontDefault": "預設"
 }

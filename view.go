@@ -22,9 +22,10 @@ import (
 const rowHeight = 26
 
 func (a *app) view(c *ui.Context) {
+	applyFontTheme(c)
 	t := c.Theme()
 	a.showToast(c)
-	root := ui.Column(c).Fill().FontSize(12)
+	root := ui.Column(c).Fill().FontSize(uiSize(12))
 	root.Children(func() {
 		a.toolbar(c)
 		a.updateBar(c)
@@ -122,7 +123,7 @@ func (a *app) remoteBadge(c *ui.Context) {
 	ui.Row(c).Gap(5).AlignItems(ui.Center).Padding(2, 8).Radius(10).Background(t.Accent.Alpha(0.16)).
 		TextColor(t.AccentText).Tooltip(tip).Children(func() {
 		ui.Icon(c, icons["server"]).Size(12, 12)
-		ui.Text(c, label).FontSize(12).Bold().TextColor(t.AccentText).SingleLine()
+		ui.Text(c, label).FontSize(uiSize(12)).Bold().TextColor(t.AccentText).SingleLine()
 	})
 }
 
@@ -137,7 +138,7 @@ func (a *app) toolbar(c *ui.Context) {
 			a.toggleSidebar()
 		}
 		if a.ws != nil {
-			ui.Text(c, a.ws.name()+" /").FontSize(13).TextColor(t.TextMuted)
+			ui.Text(c, a.ws.name()+" /").FontSize(uiSize(13)).TextColor(t.TextMuted)
 		}
 		a.projectButton(c)
 		if !a.local() {
@@ -237,13 +238,13 @@ func (a *app) toolbar(c *ui.Context) {
 func (a *app) upstreamCounts(c *ui.Context, st git.Status) {
 	t := c.Theme()
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-		ui.Text(c, st.Upstream).FontSize(12).TextColor(t.TextMuted).SingleLine()
+		ui.Text(c, st.Upstream).FontSize(uiSize(12)).TextColor(t.TextMuted).SingleLine()
 		if st.Ahead > 0 {
-			ui.Text(c, fmt.Sprintf("↑%d", st.Ahead)).FontSize(12).Bold().TextColor(t.Accent).
+			ui.Text(c, fmt.Sprintf("↑%d", st.Ahead)).FontSize(uiSize(12)).Bold().TextColor(t.Accent).
 				Tooltip(loc.CommitsToPush(st.Ahead))
 		}
 		if st.Behind > 0 {
-			ui.Text(c, fmt.Sprintf("↓%d", st.Behind)).FontSize(12).Bold().TextColor(t.Warning).
+			ui.Text(c, fmt.Sprintf("↓%d", st.Behind)).FontSize(uiSize(12)).Bold().TextColor(t.Warning).
 				Tooltip(loc.CommitsToPull(st.Behind))
 		}
 	})
@@ -339,7 +340,7 @@ func (a *app) noChanges(c *ui.Context) {
 	t := c.Theme()
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
 		ui.Icon(c, icons["check"]).Size(13, 13).TextColor(t.TextMuted)
-		ui.Text(c, loc.NoChanges()).FontSize(12).TextColor(t.TextMuted).Wrap()
+		ui.Text(c, loc.NoChanges()).FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap()
 	})
 }
 
@@ -394,7 +395,7 @@ func (a *app) changeSection(c *ui.Context, title string, staged, fill bool) {
 	}
 	// A fixed height, so the header doesn't move as its button comes and
 	// goes; the button stays while git runs, doing nothing then.
-	head := ui.Row(c).Height(32).Padding(4, 8, 0, 10).Gap(6).AlignItems(ui.Center)
+	head := ui.Row(c).Height(uiDim(32)).Padding(4, 8, 0, 10).Gap(6).AlignItems(ui.Center)
 	if !staged && !fill && len(a.staged) > 0 {
 		// A line between the staged changes above and these, as a split
 		// draws one between them filled.
@@ -535,7 +536,7 @@ func (a *app) changeSection(c *ui.Context, title string, staged, fill bool) {
 				indent += 2
 			}
 		}
-		row := ui.Row(c).Height(24).Padding(0, 8, 0, indent).Gap(6).AlignItems(ui.Center)
+		row := ui.Row(c).Height(uiDim(24)).Padding(0, 8, 0, indent).Gap(6).AlignItems(ui.Center)
 		if chosen {
 			row.TextColor(t.AccentText)
 		}
@@ -581,7 +582,7 @@ func (a *app) changeSection(c *ui.Context, title string, staged, fill bool) {
 				muted = t.AccentText.Alpha(0.75)
 			}
 			if dir != "." && !prefs.TreeView {
-				ui.Text(c, dir).FontSize(11).TextColor(muted).SingleLine().Grow(1).Basis(0)
+				ui.Text(c, dir).FontSize(uiSize(11)).TextColor(muted).SingleLine().Grow(1).Basis(0)
 			} else {
 				ui.Box(c).Grow(1)
 			}
@@ -630,7 +631,7 @@ func (a *app) changeSection(c *ui.Context, title string, staged, fill bool) {
 	if fill {
 		l.Grow(1).Basis(0)
 	} else {
-		l.Height(float32(n * 24))
+		l.Height(float32(n) * uiDim(24))
 	}
 	folder := *row >= 0 && *row < n && at(*row) < 0
 	if (l.Changed() || l.Submitted()) && folder {
@@ -679,7 +680,7 @@ func (a *app) changeSection(c *ui.Context, title string, staged, fill bool) {
 func (a *app) untrackedRow(c *ui.Context, key string, changes []git.Change, items []int) {
 	t := c.Theme()
 	icon := map[bool]string{true: "chevron-right", false: "chevron-down"}[a.folded(key, untrackedGroup)]
-	row := ui.Row(c).Height(24).Padding(0, 8, 0, 6).Gap(6).AlignItems(ui.Center)
+	row := ui.Row(c).Height(uiDim(24)).Padding(0, 8, 0, 6).Gap(6).AlignItems(ui.Center)
 	row.Children(func() {
 		ui.Icon(c, icons[icon]).Size(12, 12).TextColor(t.TextMuted)
 		ui.Text(c, newFilesName()).SingleLine().TextColor(t.TextMuted)
@@ -798,15 +799,15 @@ func changeColor(t *ui.Theme, code byte, chosen bool) ui.Color {
 func changeMark(c *ui.Context, code byte, chosen bool) {
 	t := c.Theme()
 	if prefs.ChangeWords {
-		ui.Text(c, changeName(code)).FontSize(11).Bold().TextColor(changeColor(t, code, chosen)).SingleLine().Shrink(0)
+		ui.Text(c, changeName(code)).FontSize(uiSize(11)).Bold().TextColor(changeColor(t, code, chosen)).SingleLine().Shrink(0)
 		return
 	}
 	letter := string(code)
 	if code == '?' {
 		letter = "U"
 	}
-	ui.Text(c, letter).Font("monospace").FontSize(11).Bold().TextColor(changeColor(t, code, chosen)).
-		Width(14).TextAlign(ui.Center).Tooltip(changeName(code))
+	ui.Text(c, letter).Font(codeFontFamily()).FontSize(uiSize(11)).Bold().TextColor(changeColor(t, code, chosen)).
+		Width(uiDim(14)).TextAlign(ui.Center).Tooltip(changeName(code))
 }
 
 func changeName(code byte) string {
@@ -927,7 +928,7 @@ func (a *app) commitHeader(c *ui.Context, cm *git.Commit) {
 			return
 		}
 		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, cm.Short()).Font("monospace").TextColor(t.Accent).Tooltip(cm.Hash)
+			ui.Text(c, cm.Short()).Font(codeFontFamily()).TextColor(t.Accent).Tooltip(cm.Hash)
 			ui.Text(c, cm.Author).TextColor(t.TextMuted)
 			ui.Text(c, cm.Time.Format("2006-01-02 15:04")).TextColor(t.TextMuted)
 			ui.Box(c).Grow(1)
@@ -1070,8 +1071,8 @@ func (a *app) filesPane(c *ui.Context) {
 	files := a.detail.files
 	ui.Column(c).Fill().Children(func() {
 		if len(files) > 1 || prefs.CommitAll { // the way back from one after another too
-			ui.Row(c).Height(26).Padding(0, 10).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-				ui.Text(c, loc.ViewedCount(a.viewedCount(), len(files))).FontSize(11).TextColor(t.TextMuted).Grow(1)
+			ui.Row(c).Height(uiDim(26)).Padding(0, 10).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
+				ui.Text(c, loc.ViewedCount(a.viewedCount(), len(files))).FontSize(uiSize(11)).TextColor(t.TextMuted).Grow(1)
 				a.commitAllToggle(c)
 				treeToggle(c)
 			})
@@ -1113,7 +1114,7 @@ func (a *app) filesList(c *ui.Context) {
 		if tree != nil {
 			indent = 16 + float32(tree[r].depth)*treeIndent
 		}
-		row := ui.Row(c).Height(24).Padding(0, 8, 0, indent).Gap(6).AlignItems(ui.Center).Tooltip(name)
+		row := ui.Row(c).Height(uiDim(24)).Padding(0, 8, 0, indent).Gap(6).AlignItems(ui.Center).Tooltip(name)
 		row.ContextMenu(func(m *ui.Menu) {
 			// A comparison takes the file from the branch compared with,
 			// as IntelliJ's Get does (#36).
@@ -1154,12 +1155,12 @@ func (a *app) filesList(c *ui.Context) {
 				nameText.TextColor(changeColor(t, code, false)) // as the changes' (#29)
 			}
 			if dir := path.Dir(name); dir != "." && tree == nil {
-				ui.Text(c, dir).FontSize(11).TextColor(muted).SingleLine().Grow(1).Basis(0)
+				ui.Text(c, dir).FontSize(uiSize(11)).TextColor(muted).SingleLine().Grow(1).Basis(0)
 			} else {
 				ui.Box(c).Grow(1)
 			}
 			if gen {
-				ui.Text(c, loc.GeneratedTag()).FontSize(10).TextColor(muted).Shrink(0)
+				ui.Text(c, loc.GeneratedTag()).FontSize(uiSize(10)).TextColor(muted).Shrink(0)
 			}
 			changeMark(c, code, chosen)
 		})
@@ -1213,6 +1214,7 @@ func (a *app) diffView(c *ui.Context) {
 		row := ui.Row(c).Fill()
 		row.Children(func() {
 			a.annotationColumn(c, d.diff, true)
+			d.diff.Font = codeFont()
 			dv := editor.DiffView(c.Key(d.gen*1000+d.fileSel), d.diff).Grow(1).Basis(0).AlignSelf(ui.Stretch)
 			if d.whole {
 				dv.OnShortcut(ui.Cmd, ui.KeyS, a.saveFile) // as the file is typed in

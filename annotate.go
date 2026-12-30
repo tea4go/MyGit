@@ -163,7 +163,7 @@ func (a *app) annotationColumn(c *ui.Context, d *editor.DiffState, before bool) 
 	}
 	t := c.Theme()
 	col := ui.Box(c.Key(map[bool]string{true: "annotations before", false: "annotations after"}[before])).
-		Width(annotateWidth).AlignSelf(ui.Stretch).Shrink(0).Clip().Label(loc.AnnotateTip()).
+		Width(uiDim(annotateWidth)).AlignSelf(ui.Stretch).Shrink(0).Clip().Label(loc.AnnotateTip()).
 		BorderColor(t.Border).HandleInput(func(ev ui.InputEvent) bool {
 		if ev.Kind != ui.InputScroll {
 			return false
@@ -208,7 +208,8 @@ func (a *app) annotationColumn(c *ui.Context, d *editor.DiffState, before bool) 
 				label, color = bl.Time.Format("2006-01-02")+"  "+bl.Author, t.Text
 				pt.Fill(ui.Rect{X: r.X, Y: y, W: 3, H: float32(lh)}, laneColor(int(bl.Hash[0])+int(bl.Hash[1])), 0)
 			}
-			pt.Text(r.X+8, y+max(float32(lh)-15, 0)/2, label, 11, color)
+			sz := uiSize(11)
+			pt.Text(r.X+8, y+max(float32(lh)-sz*1.35, 0)/2, label, sz, color)
 		}
 	})
 }

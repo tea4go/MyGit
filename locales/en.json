@@ -1871,5 +1871,11 @@
         "type": "String"
       }
     }
-  }
+  },
+  "uiFont": "Interface Font",
+  "uiFontSize": "Interface Font Size",
+  "codeFont": "Code Font",
+  "codeFontSize": "Code Font Size",
+  "codeFontBold": "Bold",
+  "fontDefault": "Default"
 }

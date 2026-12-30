@@ -75,6 +75,10 @@ func (a *app) popButton(c *ui.Context) {
 	}
 }
 
+// popouts tracks open popped-out diff windows so shared settings (such as
+// fonts) can invalidate them immediately.
+var popouts = map[*mygo.Window]struct{}{}
+
 func (po *popout) open() {
 	win := mygo.NewWindow(customTitleBar(mygo.WindowOptions{
 		Title:     po.title + " — MyGit",
@@ -86,9 +90,12 @@ func (po *popout) open() {
 		Content:   ui.View(po.view),
 	}))
 	dropMenuBar(win)
+	popouts[win] = struct{}{}
+	win.OnClosed(func() { delete(popouts, win) })
 }
 
 func (po *popout) view(c *ui.Context) {
+	applyFontTheme(c)
 	t := c.Theme()
 	ui.Column(c).Fill().Background(t.Background).Children(func() {
 		titleBar(c).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
@@ -100,6 +107,7 @@ func (po *popout) view(c *ui.Context) {
 		})
 		row := ui.Row(c).Fill()
 		row.Children(func() {
+			po.diff.Font = codeFont()
 			editor.DiffView(c.Key("diff"), po.diff).Grow(1).Basis(0).AlignSelf(ui.Stretch)
 			overview(c, po.diff, row, po.starts, func(i int) int { return patchLine(po.patch, editor.DiffNew, i) })
 		})

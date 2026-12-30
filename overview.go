@@ -81,7 +81,8 @@ const (
 func minimapPreview(c *ui.Context, t *ui.Theme, d *editor.DiffState, hunks []editor.DiffHunk, starts []int, strip, area ui.Element, number func(int) int, x, y float32) {
 	b, a := strip.Bounds(), area.Bounds()
 	n := d.New.LineCount()
-	if n == 0 || b.H < previewLine+2*previewPad || x < 7 { // the left edge drags the strip wider
+	lineH := max(float32(previewLine), codeFontSize()*1.45)
+	if n == 0 || b.H < lineH+2*previewPad || x < 7 { // the left edge drags the strip wider
 		return
 	}
 	left := max(8, a.X+8)
@@ -91,7 +92,7 @@ func minimapPreview(c *ui.Context, t *ui.Theme, d *editor.DiffState, hunks []edi
 	}
 	line := min(n-1, max(0, int((y-1)/(b.H-2)*float32(n))))
 	from := min(max(0, line-previewRows/2), max(0, n-previewRows))
-	height := float32(min(previewRows, n)*previewLine + 2*previewPad)
+	height := float32(min(previewRows, n))*lineH + 2*previewPad
 	top := min(max(b.Y+y-height/2, b.Y), b.Y+b.H-height)
 	at := 0 // the first change from the line on
 	ct := editor.DefaultTheme(t)
@@ -120,7 +121,7 @@ func minimapPreview(c *ui.Context, t *ui.Theme, d *editor.DiffState, hunks []edi
 					numColor = changeColor(t, code, false)
 					tint = numColor.Alpha(0.15)
 				}
-				row := ui.Row(c.Key(i)).Height(previewLine).Padding(0, 4).Gap(8).AlignItems(ui.Center)
+				row := ui.Row(c.Key(i)).Height(lineH).Padding(0, 4).Gap(8).AlignItems(ui.Center)
 				if i == line {
 					row.Background(t.SurfaceHover)
 				} else if tint != (ui.Color{}) {
@@ -131,8 +132,11 @@ func minimapPreview(c *ui.Context, t *ui.Theme, d *editor.DiffState, hunks []edi
 					toks, _ = hl.Tokens(i, text, toks[:0])
 				}
 				row.Children(func() {
-					ui.Text(c, strconv.Itoa(number(i))).Font("monospace").FontSize(11).TextColor(numColor).Width(36).TextAlign(ui.End)
-					ui.RichText(c, codeSpans(ct, text, toks)...).Font("monospace").FontSize(13).TextColor(ct.Text).SingleLine()
+					ui.Text(c, strconv.Itoa(number(i))).Font(codeFontFamily()).FontSize(max(10, codeFontSize()-2)).TextColor(numColor).Width(max(36, codeFontSize()*2.8)).TextAlign(ui.End)
+					rt := ui.RichText(c, codeSpans(ct, text, toks)...).Font(codeFontFamily()).FontSize(codeFontSize()).TextColor(ct.Text).SingleLine()
+					if prefs.CodeFontBold {
+						rt.Bold()
+					}
 				})
 			}
 		})

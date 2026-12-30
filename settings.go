@@ -25,6 +25,11 @@ type settings struct {
 	Terminal       string           `json:"terminal,omitempty"` // the terminal opening a repository's folder, an app's name on macOS, "" for the system's (#56)
 	Language       string           `json:"language"`           // the language chosen, "" for the system's
 	Theme          mygo.ThemeSource `json:"theme,omitempty"`    // light or dark, "" for the system's
+	UIFont         string           `json:"uiFont,omitempty"`       // UI font family, "" for the system's
+	UIFontSize     int              `json:"uiFontSize,omitempty"`   // UI font size in DIPs, 0 for default
+	CodeFont       string           `json:"codeFont,omitempty"`     // code font family, "" for system monospace
+	CodeFontSize   int              `json:"codeFontSize,omitempty"` // code font size in DIPs, 0 for default
+	CodeFontBold   bool             `json:"codeFontBold,omitempty"` // bold code font
 	Unified        bool             `json:"unified"`
 	Whitespace     string           `json:"whitespace,omitempty"`     // what the diffs leave out of whitespace changes, a whitespaceModes' key
 	FoldUnchanged  bool             `json:"foldUnchanged"`            // a changed file's lines away from its changes, as it shows whole
@@ -210,8 +215,8 @@ func (d *settingsDialog) view(c *ui.Context, withShortcuts bool, closed func()) 
 		// The title and Done stay in view, the settings between scrolling
 		// in a window too short for them all.
 		_, h := c.Size()
-		ui.Column(c).Gap(12).Width(dialogWidth(c, 440)).Children(func() {
-			ui.Text(c, loc.Settings()).Bold().FontSize(15)
+		ui.Column(c).Gap(12).Width(dialogWidth(c, uiDim(440))).Children(func() {
+			ui.Text(c, loc.Settings()).Bold().FontSize(uiSize(15))
 			// Room on the right for the scroll bar, which floats over
 			// what it scrolls and would cover the fields' edges.
 			ui.Scroll(c).MaxHeight(h-t.Space(40)).Gap(12).Padding(0, scrollbarRoom, 0, 0).Children(func() {
@@ -238,14 +243,15 @@ func (d *settingsDialog) view(c *ui.Context, withShortcuts bool, closed func()) 
 				if choice == choices[len(choices)-1] {
 					ui.TextInput(c, &prefs.Editor).Placeholder(loc.EditorCommandPlaceholder()).Label(loc.EditorCommand())
 				}
-				ui.Text(c, loc.EditorLineHint()).FontSize(11).TextColor(t.TextMuted)
+				ui.Text(c, loc.EditorLineHint()).FontSize(uiSize(11)).TextColor(t.TextMuted)
 				ui.Text(c, loc.TerminalSetting()).Bold().TextColor(t.TextMuted)
 				ui.TextInput(c, &prefs.Terminal).Placeholder(terminalPlaceholder()).Label(loc.TerminalSetting())
-				ui.Text(c, terminalHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+				ui.Text(c, terminalHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 				ui.Text(c, loc.Language()).Bold().TextColor(t.TextMuted)
 				languageSelect(c)
 				ui.Text(c, loc.Appearance()).Bold().TextColor(t.TextMuted)
 				themeSelect(c)
+				fontSettings(c)
 				// The sidebar's way back for those who never learn the key.
 				shown := !prefs.SidebarHidden
 				// A checkbox, not a toggle button: a toggle reads as a button
@@ -257,11 +263,11 @@ func (d *settingsDialog) view(c *ui.Context, withShortcuts bool, closed func()) 
 				if ui.Checkbox(c, &prefs.OneList, loc.OneList()).Changed() {
 					prefs.save()
 				}
-				ui.Text(c, loc.OneListHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+				ui.Text(c, loc.OneListHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 				if ui.Checkbox(c, &prefs.ChangeWords, loc.ChangeWords()).Changed() {
 					prefs.save()
 				}
-				ui.Text(c, loc.ChangeWordsHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+				ui.Text(c, loc.ChangeWordsHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 				toolbarSettings(c)
 				ui.Text(c, loc.DiffSection()).Bold().TextColor(t.TextMuted)
 				ui.Checkbox(c, &prefs.Unified, loc.DiffUnified())
@@ -274,9 +280,9 @@ func (d *settingsDialog) view(c *ui.Context, withShortcuts bool, closed func()) 
 					}
 				}
 				if d.proxyErr != "" {
-					ui.Text(c, d.proxyErr).FontSize(11).TextColor(t.Danger)
+					ui.Text(c, d.proxyErr).FontSize(uiSize(11)).TextColor(t.Danger)
 				} else {
-					ui.Text(c, loc.ProxyHint()).FontSize(11).TextColor(t.TextMuted).Wrap()
+					ui.Text(c, loc.ProxyHint()).FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 				}
 				d.aiEntry(c)
 				if withShortcuts {
@@ -284,8 +290,8 @@ func (d *settingsDialog) view(c *ui.Context, withShortcuts bool, closed func()) 
 					ui.Column(c).Gap(6).Children(func() {
 						for _, k := range shortcuts() {
 							ui.Row(c.Key(k.keys)).Gap(12).Children(func() {
-								ui.Text(c, k.keys).Font("monospace").FontSize(12).Width(96)
-								ui.Text(c, k.does).FontSize(12).TextColor(t.TextMuted).Grow(1).Basis(0)
+								ui.Text(c, k.keys).Font(codeFontFamily()).FontSize(uiSize(12)).Width(uiDim(96))
+								ui.Text(c, k.does).FontSize(uiSize(12)).TextColor(t.TextMuted).Grow(1).Basis(0)
 							})
 						}
 					})

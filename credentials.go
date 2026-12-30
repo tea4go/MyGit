@@ -55,13 +55,13 @@ func (p *credPrompt) view(c *ui.Context) {
 	}
 	if ui.Modal(c, &p.open, func() {
 		ui.Column(c).Gap(12).Width(420).Children(func() {
-			ui.Text(c, loc.CredTitle()).Bold().FontSize(15)
+			ui.Text(c, loc.CredTitle()).Bold().FontSize(uiSize(15))
 			ui.Text(c, p.prompt).TextColor(t.TextMuted).Wrap()
 			in := ui.TextInput(c, &p.value).Label(p.prompt).AutoFocus()
 			if secret(p.prompt) {
 				in.Password()
 				ui.Text(c, loc.CredTokenHint()).
-					FontSize(11).TextColor(t.TextMuted).Wrap()
+					FontSize(uiSize(11)).TextColor(t.TextMuted).Wrap()
 			}
 			submitted := in.Submitted()
 			ui.Row(c).Gap(8).Justify(ui.End).Children(func() {

@@ -6733,3 +6733,63 @@ func MoveDown(name string) string { return In(i18n.Locale()).MoveDown(name) }
 func (msgs Messages) MoveDown(name string) string {
 	return Catalog.Format(msgs.locale, "moveDown", map[string]any{"name": name})
 }
+
+// UiFont says "Interface Font"
+// in the language the app shows.
+func UiFont() string { return In(i18n.Locale()).UiFont() }
+
+// UiFont says "Interface Font"
+// in the language of msgs.
+func (msgs Messages) UiFont() string {
+	return Catalog.Format(msgs.locale, "uiFont", nil)
+}
+
+// UiFontSize says "Interface Font Size"
+// in the language the app shows.
+func UiFontSize() string { return In(i18n.Locale()).UiFontSize() }
+
+// UiFontSize says "Interface Font Size"
+// in the language of msgs.
+func (msgs Messages) UiFontSize() string {
+	return Catalog.Format(msgs.locale, "uiFontSize", nil)
+}
+
+// CodeFont says "Code Font"
+// in the language the app shows.
+func CodeFont() string { return In(i18n.Locale()).CodeFont() }
+
+// CodeFont says "Code Font"
+// in the language of msgs.
+func (msgs Messages) CodeFont() string {
+	return Catalog.Format(msgs.locale, "codeFont", nil)
+}
+
+// CodeFontSize says "Code Font Size"
+// in the language the app shows.
+func CodeFontSize() string { return In(i18n.Locale()).CodeFontSize() }
+
+// CodeFontSize says "Code Font Size"
+// in the language of msgs.
+func (msgs Messages) CodeFontSize() string {
+	return Catalog.Format(msgs.locale, "codeFontSize", nil)
+}
+
+// CodeFontBold says "Bold"
+// in the language the app shows.
+func CodeFontBold() string { return In(i18n.Locale()).CodeFontBold() }
+
+// CodeFontBold says "Bold"
+// in the language of msgs.
+func (msgs Messages) CodeFontBold() string {
+	return Catalog.Format(msgs.locale, "codeFontBold", nil)
+}
+
+// FontDefault says "Default"
+// in the language the app shows.
+func FontDefault() string { return In(i18n.Locale()).FontDefault() }
+
+// FontDefault says "Default"
+// in the language of msgs.
+func (msgs Messages) FontDefault() string {
+	return Catalog.Format(msgs.locale, "fontDefault", nil)
+}
