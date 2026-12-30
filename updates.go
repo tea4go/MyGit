@@ -125,7 +125,7 @@ func updateBar(c *ui.Context, failed func(string)) {
 	ui.Row(c).Padding(6, 12).Gap(8).AlignItems(ui.Center).Background(t.Accent.Alpha(0.12)).Children(func() {
 		ui.Text(c, loc.UpdateAvailable(up.Version)).Grow(1)
 		if updates.installing {
-			ui.Spinner(c).Size(12, 12)
+			ui.Spinner(c).Size(uiDim(12), uiDim(12))
 			ui.Text(c, loc.UpdateInstalling(updates.progress)).TextColor(t.TextMuted)
 			return
 		}

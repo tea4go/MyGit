@@ -203,7 +203,7 @@ func (a *app) imageView(c *ui.Context, im *images) {
 		})
 		return
 	case im.old == nil && im.new == nil:
-		ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c).Size(18, 18) })
+		ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c).Size(uiDim(18), uiDim(18)) })
 		return
 	}
 	z := &im.zoom

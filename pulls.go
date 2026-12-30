@@ -118,12 +118,12 @@ func (a *app) pullsView(c *ui.Context) {
 	p := &a.pulls
 	t := c.Theme()
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Width(600).Gap(10).Children(func() {
+		ui.Column(c).Width(dialogWidth(c, uiDim(600))).Gap(10).Children(func() {
 			ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 				ui.Text(c, loc.PullRequests()).Bold().FontSize(uiSize(14))
 				ui.Text(c, p.slug).TextColor(t.TextMuted)
 				ui.Box(c).Grow(1)
-				in := ui.TextInput(c, &p.number).Placeholder(loc.PullNumber()).Label(loc.PullNumber()).Width(120)
+				in := ui.TextInput(c, &p.number).Placeholder(loc.PullNumber()).Label(loc.PullNumber()).Width(uiDim(120))
 				n, err := strconv.Atoi(strings.TrimPrefix(strings.TrimSpace(p.number), "#"))
 				ok := err == nil && n > 0
 				if (ui.Button(c, loc.PullOpen()).Disabled(!ok).Clicked() || in.Submitted()) && ok {
@@ -133,7 +133,7 @@ func (a *app) pullsView(c *ui.Context) {
 			})
 			switch {
 			case p.loading:
-				ui.Row(c).Padding(20).Justify(ui.Center).Children(func() { ui.Spinner(c).Size(18, 18) })
+				ui.Row(c).Padding(20).Justify(ui.Center).Children(func() { ui.Spinner(c).Size(uiDim(18), uiDim(18)) })
 			case p.err != "":
 				ui.Text(c, p.err).TextColor(t.Danger).Wrap()
 			case len(p.list) == 0:
@@ -476,7 +476,7 @@ func (a *app) submitView(c *ui.Context) {
 		return
 	}
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Width(480).Gap(12).Children(func() {
+		ui.Column(c).Width(dialogWidth(c, uiDim(480))).Gap(12).Children(func() {
 			ui.Text(c, loc.SubmitReviewTitle(pr.pull.Number)).Bold().FontSize(uiSize(14))
 			if n := len(pr.pending); n > 0 {
 				ui.Text(c, loc.SubmitPending(n)).TextColor(c.Theme().TextMuted)

@@ -398,7 +398,7 @@ func (ws *workspace) hiddenRow(c *ui.Context) {
 		b.Background(t.Text.Alpha(0.08))
 	}
 	b.Children(func() {
-		ui.Icon(c, icons["chevron-down"]).Size(12, 12).TextColor(t.TextMuted)
+		ui.Icon(c, icons["chevron-down"]).Size(uiDim(12), uiDim(12)).TextColor(t.TextMuted)
 		ui.Text(c, loc.HiddenReposCount(len(hidden))).FontSize(uiSize(11)).TextColor(t.TextMuted).Grow(1).Basis(0)
 	})
 	b.Menu(func(m *ui.Menu) {
@@ -436,7 +436,7 @@ func (ws *workspace) section(c *ui.Context, i int, a *app) {
 			if iconButton(c, chevron, a.repo.Name()) {
 				ws.closed[dir] = open
 			}
-			ui.Icon(c, icons["repo"]).Size(13, 13)
+			ui.Icon(c, icons["repo"]).Size(uiDim(13), uiDim(13))
 			ui.Text(c, a.repo.Name()).Bold().SingleLine().Shrink(0).Tooltip(a.repo.Location())
 			branch := st.Branch
 			if branch == "" {
@@ -450,7 +450,7 @@ func (ws *workspace) section(c *ui.Context, i int, a *app) {
 				ui.Badge(c, fmt.Sprint(n))
 			}
 			if a.busy != "" {
-				ui.Spinner(c).Size(12, 12)
+				ui.Spinner(c).Size(uiDim(12), uiDim(12))
 			}
 			if iconButton(c, "check", loc.Commit()) {
 				ws.activate(i)

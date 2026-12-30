@@ -75,7 +75,7 @@ func (a *app) rebaseView(c *ui.Context) {
 	}
 	t := c.Theme()
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(10).Width(760).Height(520).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(760))).Height(520).Children(func() {
 			ui.Text(c, loc.RebaseTitle()).Bold().FontSize(uiSize(15))
 			ui.Text(c, loc.RebaseHint()).TextColor(t.TextMuted)
 			ui.List(c.Key("steps"), &p.list, len(p.steps), func(i int) {
@@ -89,7 +89,7 @@ func (a *app) rebaseView(c *ui.Context) {
 						}
 						labels := rebaseLabels()
 						label := labels[slices.Index(rebaseActions, s.Action)]
-						if ui.Select(c.Key(s.Hash), &label, labels).Label(loc.RebaseAction()).Width(200).Changed() {
+						if ui.Select(c.Key(s.Hash), &label, labels).Label(loc.RebaseAction()).Width(uiDim(200)).Changed() {
 							s.Action = rebaseActions[slices.Index(labels, label)]
 							if s.Action == git.Reword && s.Message == "" {
 								s.Message = s.Subject
@@ -281,7 +281,7 @@ func (a *app) rewordView(c *ui.Context) {
 		return
 	}
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(10).Width(560).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(560))).Children(func() {
 			ui.Text(c, p.title).Bold().FontSize(uiSize(15))
 			ui.TextArea(c.Key("msg"), &p.message).Label(loc.RebaseNewMessage()).AutoFocus().Lines(4, 12)
 			if p.pushed {

@@ -37,7 +37,7 @@ func (a *app) ask1(title, button, value string, ok func(string)) {
 func (a *app) promptView(c *ui.Context) {
 	p := &a.prompt
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(12).Width(360).Children(func() {
+		ui.Column(c).Gap(12).Width(dialogWidth(c, uiDim(360))).Children(func() {
 			ui.Text(c, p.title).Bold().FontSize(uiSize(14))
 			if p.note != "" {
 				ui.Text(c, p.note).TextColor(c.Theme().TextMuted).Wrap()
@@ -205,7 +205,7 @@ func (a *app) branchesButton(c *ui.Context, label string) {
 				}
 			}
 		}
-		ui.Column(c).Width(320).Gap(4).Children(func() {
+		ui.Column(c).Width(dialogWidth(c, uiDim(320))).Gap(4).Children(func() {
 			in := ui.TextInput(c, &a.branchFilter).Placeholder(loc.BranchSearch()).Label(loc.BranchSearch()).AutoFocus()
 			if in.Submitted() && len(local) > 0 && local[0] != a.status.Branch {
 				a.branchesOpen = false
@@ -265,7 +265,7 @@ func sectionHeader(c *ui.Context, kind, title string, n int, searching bool) boo
 	h := ui.ButtonBase(c.Key("section "+kind)).Padding(8, 8, 2, 4).Gap(4).AlignItems(ui.Center).Justify(ui.Start).
 		Label(title).Cursor(ui.CursorPointer)
 	h.Children(func() {
-		ui.Icon(c, icons[icon]).Size(12, 12).TextColor(t.TextMuted)
+		ui.Icon(c, icons[icon]).Size(uiDim(12), uiDim(12)).TextColor(t.TextMuted)
 		ui.Text(c, title).FontSize(uiSize(11)).Bold().TextColor(t.TextMuted)
 		ui.Text(c, fmt.Sprint(n)).FontSize(uiSize(11)).TextColor(t.TextMuted)
 	})
@@ -306,7 +306,7 @@ func branchRowElement(c *ui.Context, name, note string, current bool) ui.Element
 		if current {
 			mark = "✓"
 		}
-		ui.Text(c, mark).Width(12).TextColor(t.Accent)
+		ui.Text(c, mark).Width(uiDim(12)).TextColor(t.Accent)
 		ui.Text(c, name).SingleLine().Grow(1).Basis(0)
 		if note != "" {
 			ui.Text(c, note).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine()

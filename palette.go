@@ -104,7 +104,7 @@ func (a *app) paletteView(c *ui.Context) {
 		it.run()
 	}
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Width(560).Gap(8).Children(func() {
+		ui.Column(c).Width(dialogWidth(c, uiDim(560))).Gap(8).Children(func() {
 			in := ui.TextInput(c, &p.query).Placeholder(p.placeholder).Label(p.placeholder).AutoFocus()
 			if in.Changed() {
 				p.sel = 0

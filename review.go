@@ -141,7 +141,7 @@ func (a *app) composerView(c *ui.Context) {
 	pr := a.detail.pr
 	ok := strings.TrimSpace(p.draft.Body) != ""
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(12).Width(480).Children(func() {
+		ui.Column(c).Gap(12).Width(dialogWidth(c, uiDim(480))).Children(func() {
 			title := loc.CommentTitle(path.Base(p.draft.Path), p.draft.lines())
 			if p.reply > 0 {
 				title = loc.ThreadReplyTitle(path.Base(p.draft.Path))

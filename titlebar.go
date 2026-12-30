@@ -10,13 +10,23 @@ import (
 // titleBarHeight is the height of the title bars the windows draw.
 const titleBarHeight = 40
 
+// titleBarMinHeight returns the title bar height scaled for the configured
+// UI font size so toolbar buttons never clip at large font sizes.
+func titleBarMinHeight() float32 {
+	if prefs.UIFontSize <= 0 {
+		return titleBarHeight
+	}
+	return max(titleBarHeight, uiDim(36))
+}
+
 // customTitleBar hides a window's title bar, keeping its controls, so the
 // view draws the title bar: the traffic lights centered in it on macOS,
 // the caption buttons filling its height on Windows.
 func customTitleBar(o mygo.WindowOptions) mygo.WindowOptions {
+	h := int(titleBarMinHeight())
 	o.TitleBarStyle = mygo.TitleBarHidden
-	o.TitleBarHeight = titleBarHeight
-	o.TrafficLightPosition = &mygo.Point{X: 16, Y: (titleBarHeight - 14) / 2}
+	o.TitleBarHeight = h
+	o.TrafficLightPosition = &mygo.Point{X: 16, Y: (h - 14) / 2}
 	return o
 }
 
@@ -37,8 +47,13 @@ func titleBar(c *ui.Context) ui.Element {
 	if bar.Left > 0 {
 		left = bar.Left + 8
 	}
-	return ui.Row(c).Height(max(bar.Height, titleBarHeight)).Padding(0, bar.Right+8, 0, left).
-		Gap(8).AlignItems(ui.Center).DragWindow()
+	if prefs.UIFontSize <= 0 {
+		return ui.Row(c).Height(max(bar.Height, titleBarHeight)).Padding(0, bar.Right+8, 0, left).
+			Gap(8).AlignItems(ui.Center).DragWindow()
+	}
+	padY := max(float32(4), uiDim(3))
+	return ui.Row(c).MinHeight(max(bar.Height, titleBarMinHeight())).Padding(padY, bar.Right+8, padY, left).
+		Gap(uiDim(8)).AlignItems(ui.Center).DragWindow()
 }
 
 // macOS tells whether the app runs on macOS, which has a menu bar where

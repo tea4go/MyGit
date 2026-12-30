@@ -45,7 +45,7 @@ func (w *welcome) connectView(c *ui.Context) {
 		if p.connected != "" {
 			width = 600 // room for the folders' names
 		}
-		ui.Column(c).Gap(10).Width(dialogWidth(c, width)).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(width))).Children(func() {
 			if p.connected == "" {
 				w.hostStep(c)
 			} else {
@@ -156,7 +156,7 @@ func (w *welcome) folderRow(c *ui.Context, icon, name, dir string, repo bool) {
 		row.Background(t.SurfaceHover)
 	}
 	row.Children(func() {
-		ui.Icon(c, icons[icon]).Size(15, 15)
+		ui.Icon(c, icons[icon]).Size(uiDim(15), uiDim(15))
 		ui.Text(c, name).SingleLine().Grow(1).Basis(0)
 		if repo && ui.Button(c.Key("open"), loc.SshOpen()).Height(uiDim(22)).Padding(0, 10).Disabled(w.ssh.running).Clicked() {
 			w.openFolder(dir)
@@ -174,7 +174,7 @@ func (w *welcome) connectStatus(c *ui.Context, running string) {
 	switch {
 	case p.running:
 		ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-			ui.Spinner(c).Size(14, 14)
+			ui.Spinner(c).Size(uiDim(14), uiDim(14))
 			if running != "" {
 				ui.Text(c, running).TextColor(t.TextMuted).SingleLine().Grow(1).Basis(0)
 			}

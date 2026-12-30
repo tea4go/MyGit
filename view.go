@@ -122,7 +122,7 @@ func (a *app) remoteBadge(c *ui.Context) {
 	}
 	ui.Row(c).Gap(5).AlignItems(ui.Center).Padding(2, 8).Radius(10).Background(t.Accent.Alpha(0.16)).
 		TextColor(t.AccentText).Tooltip(tip).Children(func() {
-		ui.Icon(c, icons["server"]).Size(12, 12)
+		ui.Icon(c, icons["server"]).Size(uiDim(12), uiDim(12))
 		ui.Text(c, label).FontSize(uiSize(12)).Bold().TextColor(t.AccentText).SingleLine()
 	})
 }
@@ -131,7 +131,7 @@ func (a *app) toolbar(c *ui.Context) {
 	t := c.Theme()
 	st := a.status
 	titleBar(c).Background(t.Surface).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
-		ui.Image(c, icon).Size(22, 22)
+		ui.Image(c, icon).Size(uiDim(22), uiDim(22))
 		// Where the sidebar meets the window, so that its way back stays
 		// in view while it is away.
 		if iconButton(c, "panel-left", a.sidebarLabel(), a.sidebarLabel()+" · "+shortcut("B")) {
@@ -154,7 +154,7 @@ func (a *app) toolbar(c *ui.Context) {
 		}
 		ui.Box(c).Grow(1)
 		if a.busy != "" {
-			ui.Spinner(c).Size(14, 14)
+			ui.Spinner(c).Size(uiDim(14), uiDim(14))
 			ui.Text(c, a.busy+"…").TextColor(t.TextMuted)
 		}
 		idle := a.busy == ""
@@ -339,7 +339,7 @@ func (a *app) nothingToCommit() bool {
 func (a *app) noChanges(c *ui.Context) {
 	t := c.Theme()
 	ui.Row(c).Gap(6).AlignItems(ui.Center).Children(func() {
-		ui.Icon(c, icons["check"]).Size(13, 13).TextColor(t.TextMuted)
+		ui.Icon(c, icons["check"]).Size(uiDim(13), uiDim(13)).TextColor(t.TextMuted)
 		ui.Text(c, loc.NoChanges()).FontSize(uiSize(12)).TextColor(t.TextMuted).Wrap()
 	})
 }
@@ -531,7 +531,7 @@ func (a *app) changeSection(c *ui.Context, title string, staged, fill bool) {
 		// change is staged, so a click stages or unstages it.
 		indent := float32(8)
 		if tree != nil {
-			indent = 6 + float32(tree[i].depth)*treeIndent
+			indent = 6 + float32(tree[i].depth)*uiDim(treeIndent)
 			if !prefs.TreeView { // a list's, under the untracked files' group or not
 				indent += 2
 			}
@@ -682,7 +682,7 @@ func (a *app) untrackedRow(c *ui.Context, key string, changes []git.Change, item
 	icon := map[bool]string{true: "chevron-right", false: "chevron-down"}[a.folded(key, untrackedGroup)]
 	row := ui.Row(c).Height(uiDim(24)).Padding(0, 8, 0, 6).Gap(6).AlignItems(ui.Center)
 	row.Children(func() {
-		ui.Icon(c, icons[icon]).Size(12, 12).TextColor(t.TextMuted)
+		ui.Icon(c, icons[icon]).Size(uiDim(12), uiDim(12)).TextColor(t.TextMuted)
 		ui.Text(c, newFilesName()).SingleLine().TextColor(t.TextMuted)
 		ui.Badge(c, fmt.Sprint(len(items)))
 		ui.Box(c).Grow(1)
@@ -723,7 +723,8 @@ func (a *app) untrackedRow(c *ui.Context, key string, changes []git.Change, item
 func changeCheckbox(c *ui.Context, staged, partly, chosen bool, label string) bool {
 	t := c.Theme()
 	on := staged || partly // the click flips it; the change itself is staged after
-	box := ui.CheckboxBase(c, &on).Size(14, 14).Radius(3).Center().Shrink(0).
+	boxSz, checkSz := uiDim(14), uiDim(10)
+	box := ui.CheckboxBase(c, &on).Size(boxSz, boxSz).Radius(uiDim(3)).Center().Shrink(0).
 		Label(label).Tooltip(label).Cursor(ui.CursorPointer)
 	mark, ink := t.Accent, t.AccentText
 	if chosen {
@@ -739,7 +740,7 @@ func changeCheckbox(c *ui.Context, staged, partly, chosen bool, label string) bo
 	}
 	box.Children(func() {
 		if on {
-			ui.Icon(c, icons[map[bool]string{true: "minus", false: "check"}[partly]]).Size(10, 10).TextColor(ink)
+			ui.Icon(c, icons[map[bool]string{true: "minus", false: "check"}[partly]]).Size(checkSz, checkSz).TextColor(ink)
 		}
 	})
 	return box.Changed()
@@ -867,7 +868,7 @@ func (a *app) detailView(c *ui.Context) {
 			})
 			a.diffView(c)
 		case d.change != nil && d.change.Conflict:
-			ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c).Size(18, 18) })
+			ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c).Size(uiDim(18), uiDim(18)) })
 		case d.change != nil:
 			ui.Row(c).Padding(8, 12).Gap(8).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 				ui.Text(c, d.change.Path).Bold().SingleLine()
@@ -990,7 +991,7 @@ func (a *app) whitespaceMenu(c *ui.Context) {
 	chosen := prefs.whitespaceMode()
 	b.Children(func() {
 		ui.Text(c, chosen.label()).SingleLine()
-		ui.Icon(c, icons["chevron-down"]).Size(12, 12)
+		ui.Icon(c, icons["chevron-down"]).Size(uiDim(12), uiDim(12))
 	})
 	b.Menu(func(m *ui.Menu) {
 		for _, mode := range whitespaceModes {
@@ -1112,7 +1113,7 @@ func (a *app) filesList(c *ui.Context) {
 		viewed, gen := a.isViewed(i), a.detail.generated[i]
 		indent := float32(4)
 		if tree != nil {
-			indent = 16 + float32(tree[r].depth)*treeIndent
+			indent = 16 + float32(tree[r].depth)*uiDim(treeIndent)
 		}
 		row := ui.Row(c).Height(uiDim(24)).Padding(0, 8, 0, indent).Gap(6).AlignItems(ui.Center).Tooltip(name)
 		row.ContextMenu(func(m *ui.Menu) {
@@ -1146,7 +1147,7 @@ func (a *app) filesList(c *ui.Context) {
 					a.toggleViewed(i)
 				}
 			} else {
-				ui.Box(c).Size(22, 22)
+				ui.Box(c).Size(uiDim(22), uiDim(22))
 			}
 			nameText := ui.Text(c, path.Base(name)).SingleLine().Shrink(1) // a long one cut short, the mark and buttons kept
 			if (viewed || gen) && !chosen {
@@ -1186,7 +1187,7 @@ func (a *app) diffView(c *ui.Context) {
 	d := &a.detail
 	switch {
 	case d.loading:
-		ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c).Size(18, 18) })
+		ui.Column(c).Fill().Center().Children(func() { ui.Spinner(c).Size(uiDim(18), uiDim(18)) })
 	case d.all != nil:
 		a.allView(c, d.all)
 	case d.commit != nil && prefs.CommitAll && d.commitAll != nil:

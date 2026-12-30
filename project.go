@@ -22,7 +22,7 @@ func (a *app) projectButton(c *ui.Context) {
 	}
 	b.Children(func() {
 		ui.Text(c, name).FontSize(uiSize(13)).Bold().SingleLine()
-		ui.Icon(c, icons["chevron-down"]).Size(12, 12)
+		ui.Icon(c, icons["chevron-down"]).Size(uiDim(12), uiDim(12))
 	})
 	b.Menu(a.projectMenu).ContextMenu(a.projectMenu)
 }

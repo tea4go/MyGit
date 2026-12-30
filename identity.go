@@ -31,7 +31,7 @@ func (a *app) identityView(c *ui.Context) {
 	}
 	t := c.Theme()
 	ui.Modal(c, &d.open, func() {
-		ui.Column(c).Gap(10).Width(dialogWidth(c, 420)).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(420))).Children(func() {
 			ui.Text(c, loc.IdentityTitle()).Bold().FontSize(uiSize(15))
 			ui.Text(c, loc.IdentityName()).Bold().TextColor(t.TextMuted)
 			ui.TextInput(c.Key("identity-name"), &d.id.Name).Label(loc.IdentityName()).Placeholder("Jane Doe")

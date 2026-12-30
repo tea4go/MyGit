@@ -41,7 +41,7 @@ func (a *app) logView(c *ui.Context) {
 			}
 			ui.Text(c, count).TextColor(t.TextMuted)
 			if a.loading {
-				ui.Spinner(c).Size(12, 12)
+				ui.Spinner(c).Size(uiDim(12), uiDim(12))
 			}
 			ui.Box(c).Grow(1)
 			a.historyBranches(c)
@@ -192,7 +192,8 @@ func (a *app) logRow(c *ui.Context, cm *git.Commit, row *graph.Row, lanes int, c
 	}).Children(func() {
 		if lanes > 0 {
 			unpushed := a.unpushed[cm.Hash]
-			g := ui.Box(c).Size(float32(lanes*laneWidth+4), rh).Draw(func(p *ui.Painter, r ui.Rect) {
+			lw := uiDim(laneWidth)
+			g := ui.Box(c).Size(float32(lanes)*lw+4, rh).Draw(func(p *ui.Painter, r ui.Rect) {
 				drawRow(p, r, row, unpushed)
 			})
 			if unpushed {
@@ -278,9 +279,12 @@ func (a *app) historyColumns(c *ui.Context) {
 
 // drawRow paints a row of the graph: its lines, then the commit's dot.
 func drawRow(p *ui.Painter, r ui.Rect, row *graph.Row, unpushed bool) {
-	x := func(lane int) float32 { return r.X + 2 + float32(lane)*laneWidth + laneWidth/2 }
+	lw := uiDim(laneWidth)
+	stroke := 1.6 * uiScale()
+	dotR := uiDim(4)
+	x := func(lane int) float32 { return r.X + 2 + float32(lane)*lw + lw/2 }
 	y := func(at graph.Y) float32 { return r.Y + float32(at)*r.H/2 }
-	limit := float32(maxLanes) * laneWidth
+	limit := float32(maxLanes) * lw
 	for _, l := range row.Lines {
 		if l.From.Lane >= maxLanes && l.To.Lane >= maxLanes {
 			continue
@@ -292,13 +296,13 @@ func drawRow(p *ui.Painter, r ui.Rect, row *graph.Row, unpushed bool) {
 			color = unpushedColor
 		}
 		if x0 == x1 {
-			p.Line(x0, y0, x1, y1, 1.6, color)
+			p.Line(x0, y0, x1, y1, stroke, color)
 			continue
 		}
 		var path ui.Path
 		mid := (y0 + y1) / 2
 		path.MoveTo(x0, y0).CubeTo(x0, mid, x1, mid, x1, y1)
-		p.StrokePath(&path, 1.6, color)
+		p.StrokePath(&path, stroke, color)
 	}
 	if row.Lane < maxLanes {
 		cx, cy := x(row.Lane), y(graph.Mid)
@@ -306,7 +310,7 @@ func drawRow(p *ui.Painter, r ui.Rect, row *graph.Row, unpushed bool) {
 		if unpushed {
 			color = unpushedColor
 		}
-		p.Fill(ui.Rect{X: cx - 4, Y: cy - 4, W: 8, H: 8}, color, 4)
+		p.Fill(ui.Rect{X: cx - dotR, Y: cy - dotR, W: dotR * 2, H: dotR * 2}, color, dotR)
 	}
 }
 
@@ -336,7 +340,7 @@ func (a *app) searchField(c *ui.Context) {
 	t := c.Theme()
 	ui.Row(c).Width(uiDim(280)).Height(uiDim(28)).Gap(6).PaddingX(8).Radius(6).AlignItems(ui.Center).
 		Background(t.Surface).Border(1, t.Border).Children(func() {
-		ui.Icon(c, icons["search"]).Size(13, 13).TextColor(t.TextMuted)
+		ui.Icon(c, icons["search"]).Size(uiDim(13), uiDim(13)).TextColor(t.TextMuted)
 		ui.TextInputBase(c, &a.search).Placeholder(loc.SearchPlaceholder(shortcut("F"))).Label(loc.SearchHistory()).
 			Grow(1).Bind(&a.searchBox)
 		if a.search != "" && iconButton(c, "x", loc.ClearSearch()) {

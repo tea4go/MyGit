@@ -109,9 +109,9 @@ func applyFontTheme(c *ui.Context) {
 	}
 	if prefs.UIFontSize > 0 {
 		t.FontSize = float32(prefs.UIFontSize)
-		// Scale widget spacing gently so checkboxes, inputs and paddings stay
-		// balanced next to larger or smaller text.
-		scale := min(max(float32(prefs.UIFontSize)/14, 0.85), 1.35)
+		// Scale widget spacing proportionally so checkboxes, inputs and paddings
+		// stay balanced next to larger or smaller text.
+		scale := min(max(float32(prefs.UIFontSize)/14, 0.85), 1.6)
 		s := t.Spacing
 		if s <= 0 {
 			s = 4

@@ -182,7 +182,7 @@ func (w *welcome) body(c *ui.Context) {
 // open or to take off it, or all of them to clear.
 func (w *welcome) recentList(c *ui.Context) {
 	t := c.Theme()
-	ui.Column(c).Width(300).Shrink(0).Padding(0, 16, 20, 16).Gap(8).
+	ui.Column(c).Width(min(uiDim(300), 380)).Shrink(0).Padding(0, 16, 20, 16).Gap(8).
 		BorderWidth(0, 0, 0, 1).BorderColor(t.Border).Children(func() {
 		ui.Row(c).Height(uiDim(24)).Padding(0, 0, 0, 10).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, loc.Recent()).Bold().TextColor(t.TextMuted).Grow(1)
@@ -213,7 +213,7 @@ func (w *welcome) recentList(c *ui.Context) {
 // dropZone takes a folder dropped on it, or clicked, asks for one.
 func (w *welcome) dropZone(c *ui.Context) {
 	t := c.Theme()
-	zone := ui.ButtonBase(c).Column().Height(150).Center().Gap(6).Radius(14).Border(1.5, t.Border).
+	zone := ui.ButtonBase(c).Column().MinHeight(uiDim(150)).Center().Gap(6).Radius(14).Border(1.5, t.Border).
 		BorderStyle(ui.BorderDashed).Cursor(ui.CursorPointer).Label(loc.DropZoneLabel())
 	// Lit as folders are dragged over the window, which takes the drop:
 	// asking the zone itself would make it the drop's target, and it would

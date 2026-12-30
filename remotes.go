@@ -69,7 +69,7 @@ func (a *app) remotesView(c *ui.Context) {
 	}
 	t := c.Theme()
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(10).Width(560).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(560))).Children(func() {
 			ui.Text(c, loc.Remotes()).Bold().FontSize(uiSize(15))
 			if len(p.list) == 0 {
 				ui.Text(c, loc.RemotesNone()).TextColor(t.TextMuted)

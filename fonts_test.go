@@ -227,3 +227,34 @@ func TestFontSettingsUI(t *testing.T) {
 		t.Fatalf("prefs.UIFontSize = %d, want 0 after reset", prefs.UIFontSize)
 	}
 }
+
+func TestFontScaleTitleBarAndIcons(t *testing.T) {
+	saveAndRestoreFontPrefs(t)
+	prefs.UIFont, prefs.UIFontSize = "", 22
+	tt := newTester(t)
+	tt.SetTitleBar(ui.TitleBar{Right: 138, Height: 40})
+	tt.Frame()
+
+	// Toolbar buttons must stay completely below the top edge (not clipped).
+	for _, label := range []string{"获取", "拉取", "拉取并合并", "推送", "刷新", "仓库"} {
+		info, ok := tt.Access(label)
+		if !ok {
+			t.Fatalf("toolbar button %q not found", label)
+		}
+		if info.Bounds.Y < 2 {
+			t.Errorf("toolbar button %q clipped at top: bounds=%+v", label, info.Bounds)
+		}
+	}
+
+	// Icon buttons must scale proportionally with UI font size (not stay at 22px).
+	wantMin := uiDim(22) - 1
+	for _, label := range []string{"隐藏侧边栏", "连续查看全部改动", "全部暂存"} {
+		info, ok := tt.Access(label)
+		if !ok {
+			t.Fatalf("icon button %q not found", label)
+		}
+		if info.Bounds.W < wantMin || info.Bounds.H < wantMin {
+			t.Errorf("icon button %q did not scale: bounds=%+v, want >= %.0f", label, info.Bounds, wantMin)
+		}
+	}
+}

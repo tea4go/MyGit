@@ -43,7 +43,7 @@ func (w *welcome) cloneView(c *ui.Context) {
 	}
 	t := c.Theme()
 	if ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(10).Width(dialogWidth(c, 460)).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(460))).Children(func() {
 			ui.Text(c, loc.CloneTitle()).Bold().FontSize(uiSize(15))
 			if ui.TextInput(c, &p.url).Placeholder(loc.CloneURLPlaceholder()).Label(loc.CloneURL()).AutoFocus().Changed() && !p.named {
 				p.name = git.RepoName(strings.TrimSpace(p.url))
@@ -60,7 +60,7 @@ func (w *welcome) cloneView(c *ui.Context) {
 			switch {
 			case p.running:
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
-					ui.Spinner(c).Size(14, 14)
+					ui.Spinner(c).Size(uiDim(14), uiDim(14))
 					ui.Text(c, p.progress).TextColor(t.TextMuted).SingleLine().Grow(1).Basis(0)
 				})
 			case p.fail != "":

@@ -66,7 +66,8 @@ func iconToggle(c *ui.Context, name, label, tip string, on *bool) bool {
 
 func iconBase(c *ui.Context, name, label, tip string, on bool) ui.Element {
 	t := c.Theme()
-	b := ui.ButtonBase(c.Key(name+"\x00"+label)).Size(22, 22).Radius(5).Center().Tooltip(tip).Label(label).Cursor(ui.CursorPointer)
+	btnSz, iconSz := uiDim(22), uiDim(14)
+	b := ui.ButtonBase(c.Key(name+"\x00"+label)).Size(btnSz, btnSz).Radius(uiDim(5)).Center().Tooltip(tip).Label(label).Cursor(ui.CursorPointer)
 	color := t.Text
 	switch {
 	case on:
@@ -75,16 +76,17 @@ func iconBase(c *ui.Context, name, label, tip string, on bool) ui.Element {
 	case b.Hovered():
 		b.Background(t.Text.Alpha(0.12))
 	}
-	b.Children(func() { ui.Icon(c, icons[name]).Size(14, 14).TextColor(color) })
+	b.Children(func() { ui.Icon(c, icons[name]).Size(iconSz, iconSz).TextColor(color) })
 	return b
 }
 
 // iconMenu is an icon button opening a menu, as iconButton looks.
 func iconMenu(c *ui.Context, name, label string, build func(m *ui.Menu)) {
-	b := ui.ButtonBase(c.Key(name)).Size(22, 22).Radius(5).Center().Tooltip(label).Label(label).Cursor(ui.CursorPointer)
+	btnSz, iconSz := uiDim(22), uiDim(14)
+	b := ui.ButtonBase(c.Key(name)).Size(btnSz, btnSz).Radius(uiDim(5)).Center().Tooltip(label).Label(label).Cursor(ui.CursorPointer)
 	if b.Hovered() {
 		b.Background(c.Theme().Text.Alpha(0.12))
 	}
-	b.Children(func() { ui.Icon(c, icons[name]).Size(14, 14) })
+	b.Children(func() { ui.Icon(c, icons[name]).Size(iconSz, iconSz) })
 	b.Menu(build)
 }

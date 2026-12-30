@@ -101,7 +101,7 @@ func (a *app) filterField(c *ui.Context) {
 	ui.Row(c).Padding(6, 8).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 		ui.Row(c).Height(uiDim(26)).Grow(1).Gap(6).PaddingX(8).Radius(6).AlignItems(ui.Center).
 			Background(t.Surface).Border(1, t.Border).Children(func() {
-			ui.Icon(c, icons["search"]).Size(13, 13).TextColor(t.TextMuted)
+			ui.Icon(c, icons["search"]).Size(uiDim(13), uiDim(13)).TextColor(t.TextMuted)
 			if ui.TextInputBase(c, &a.filter.query).Placeholder(loc.FilterChanges()).Label(loc.FilterChanges()).
 				Grow(1).Changed() {
 				a.refilter()

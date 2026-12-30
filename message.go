@@ -180,7 +180,7 @@ func generateButton(c *ui.Context, disabled bool) bool {
 	b := ui.Button(c, "").Label(loc.GenerateMessage()).Tooltip(loc.GenerateMessageTip()).Disabled(disabled)
 	b.Children(func() {
 		ui.Row(c).Gap(5).AlignItems(ui.Center).Children(func() {
-			ui.Icon(c, icons["sparkles"]).Size(14, 14)
+			ui.Icon(c, icons["sparkles"]).Size(uiDim(14), uiDim(14))
 			ui.Text(c, loc.GenerateMessage())
 		})
 	})
@@ -261,7 +261,7 @@ func (d *aiDialog) view(c *ui.Context) {
 	s := &prefs.AI
 	if ui.Modal(c, &d.open, func() {
 		_, h := c.Size()
-		ui.Column(c).Gap(12).Width(dialogWidth(c, 440)).Children(func() {
+		ui.Column(c).Gap(12).Width(dialogWidth(c, uiDim(440))).Children(func() {
 			ui.Text(c, loc.AiSection()).Bold().FontSize(uiSize(15))
 			ui.Scroll(c).MaxHeight(h-t.Space(40)).Gap(8).Padding(0, scrollbarRoom, 0, 0).Children(func() {
 				caption := func(text string) { ui.Text(c, text).FontSize(uiSize(12)).TextColor(t.TextMuted) }

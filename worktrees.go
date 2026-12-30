@@ -139,7 +139,7 @@ func (a *app) worktreeView(c *ui.Context) {
 	}
 	t := c.Theme()
 	ui.Modal(c, &d.open, func() {
-		ui.Column(c).Gap(10).Width(dialogWidth(c, 460)).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(460))).Children(func() {
 			ui.Text(c, loc.WorktreeTitle(shortRev(d.rev))).Bold().FontSize(uiSize(14))
 			if a.super != "" {
 				ui.Box(c).Padding(8, 10).Radius(6).Background(t.Accent.Alpha(0.1)).Children(func() {

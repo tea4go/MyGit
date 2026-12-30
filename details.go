@@ -186,7 +186,7 @@ func (a *app) pushView(c *ui.Context) {
 	t := c.Theme()
 	st := a.status
 	ui.Modal(c, &p.open, func() {
-		ui.Column(c).Gap(10).Width(560).Children(func() {
+		ui.Column(c).Gap(10).Width(dialogWidth(c, uiDim(560))).Children(func() {
 			// The upstream's remote pushes as git does; another, or one
 			// with no upstream, under the branch's own name.
 			tracking := p.remote == a.upstreamRemote(st)
@@ -212,7 +212,7 @@ func (a *app) pushView(c *ui.Context) {
 			}
 			switch {
 			case p.loading:
-				ui.Spinner(c).Size(16, 16)
+				ui.Spinner(c).Size(uiDim(16), uiDim(16))
 			case len(p.commits) == 0:
 				ui.Text(c, loc.PushNothing()).TextColor(t.TextMuted)
 			default:
