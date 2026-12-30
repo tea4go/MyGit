@@ -6793,3 +6793,23 @@ func FontDefault() string { return In(i18n.Locale()).FontDefault() }
 func (msgs Messages) FontDefault() string {
 	return Catalog.Format(msgs.locale, "fontDefault", nil)
 }
+
+// SettingsTabGeneral says "General"
+// in the language the app shows.
+func SettingsTabGeneral() string { return In(i18n.Locale()).SettingsTabGeneral() }
+
+// SettingsTabGeneral says "General"
+// in the language of msgs.
+func (msgs Messages) SettingsTabGeneral() string {
+	return Catalog.Format(msgs.locale, "settingsTabGeneral", nil)
+}
+
+// SettingsTabView says "View & Diff"
+// in the language the app shows.
+func SettingsTabView() string { return In(i18n.Locale()).SettingsTabView() }
+
+// SettingsTabView says "View & Diff"
+// in the language of msgs.
+func (msgs Messages) SettingsTabView() string {
+	return Catalog.Format(msgs.locale, "settingsTabView", nil)
+}

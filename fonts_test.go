@@ -124,6 +124,10 @@ func TestFontSettingsUI(t *testing.T) {
 	tt.a.detail.diff = textDiff("main.go", "package main\n", "package main\n// hi\n")
 	tt.a.settings.open = true
 	tt.Frame()
+	if err := tt.Click("外观"); err != nil {
+		t.Fatalf("click appearance tab: %v; texts %q", err, tt.Texts())
+	}
+	tt.Frame()
 
 	for _, want := range []string{"界面字体", "代码字体", "粗体"} {
 		if !tt.HasText(want) {

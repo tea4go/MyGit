@@ -671,5 +671,7 @@
   "codeFont": "代码字体",
   "codeFontSize": "代码字号",
   "codeFontBold": "粗体",
-  "fontDefault": "默认"
+  "fontDefault": "默认",
+  "settingsTabGeneral": "常规",
+  "settingsTabView": "视图与差异"
 }

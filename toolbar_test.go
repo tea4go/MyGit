@@ -44,6 +44,7 @@ func TestCustomToolbar(t *testing.T) {
 	tt.SetSize(1200, 2000) // the settings whole, none of them scrolled away
 	tt.a.settings.open = true
 	tt.Frame()
+	tt.click(t, loc.SettingsTabView())
 	tt.click(t, loc.PullMerge())
 	if !slices.Equal(prefs.Toolbar, []string{"refresh", "push", "pullMerge"}) {
 		t.Fatalf("shown %q", prefs.Toolbar)

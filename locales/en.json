@@ -1877,5 +1877,7 @@
   "codeFont": "Code Font",
   "codeFontSize": "Code Font Size",
   "codeFontBold": "Bold",
-  "fontDefault": "Default"
+  "fontDefault": "Default",
+  "settingsTabGeneral": "General",
+  "settingsTabView": "View & Diff"
 }

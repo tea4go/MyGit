@@ -12,10 +12,14 @@ import (
 	"github.com/egoist/mygo/ui"
 )
 
-// The settings list the shortcuts, each with what it does.
+// The settings list the shortcuts in their tab, each with what it does.
 func TestSettingsListShortcuts(t *testing.T) {
 	tt := newTester(t)
 	tt.a.settings.open = true
+	tt.Frame()
+	if err := tt.Click(loc.Shortcuts()); err != nil {
+		t.Fatal(err)
+	}
 	tt.Frame()
 	for _, s := range []string{"快捷键", shortcut("K"), "命令栏", shortcut("↩"), "提交", "空格", shortcut("点击"), "比较两个提交"} {
 		if !tt.HasText(s) {
@@ -148,8 +152,12 @@ func TestThemeSetting(t *testing.T) {
 	tt := newTester(t)
 	tt.a.settings.open = true
 	tt.Frame()
-	if !tt.HasText("外观") {
-		t.Fatalf("no appearance in %q", tt.Texts())
+	if err := tt.Click("外观"); err != nil {
+		t.Fatalf("click appearance tab: %v; texts %q", err, tt.Texts())
+	}
+	tt.Frame()
+	if !tt.HasText("深色") {
+		t.Fatalf("no theme select in %q", tt.Texts())
 	}
 	choose := func(from, to string) {
 		t.Helper()
@@ -171,5 +179,61 @@ func TestThemeSetting(t *testing.T) {
 	choose("浅色", "跟随系统")
 	if prefs.Theme != "" || len(applied) != 2 || applied[1] != "" {
 		t.Fatalf("after the system's: theme %q, applied %v", prefs.Theme, applied)
+	}
+}
+
+// Settings are grouped into tabs: General, Appearance, View & Diff, and
+// Shortcuts (in a repository's window).
+func TestSettingsTabs(t *testing.T) {
+	tt := newTester(t)
+	tt.a.settings.open = true
+	tt.Frame()
+
+	// Default tab: General (language, editor, terminal, proxy, AI).
+	if !tt.HasText(loc.Language()) || !tt.HasText(loc.ExternalEditor()) || !tt.HasText(loc.NetworkSection()) || !tt.HasText(loc.AiSection()) {
+		t.Fatalf("general tab missing items: %q", tt.Texts())
+	}
+	if tt.HasText(loc.UiFont()) || tt.HasText(loc.ToolbarSection()) {
+		t.Fatalf("general tab leaked other tabs' items: %q", tt.Texts())
+	}
+
+	// Switch to Appearance tab.
+	if err := tt.Click(loc.Appearance()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText(loc.UiFont()) || !tt.HasText(loc.CodeFont()) || tt.HasText(loc.ExternalEditor()) {
+		t.Fatalf("appearance tab unexpected: %q", tt.Texts())
+	}
+
+	// Switch to View & Diff tab.
+	if err := tt.Click(loc.SettingsTabView()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText(loc.ToolbarSection()) || !tt.HasText(loc.DiffSection()) || tt.HasText(loc.UiFont()) {
+		t.Fatalf("view tab unexpected: %q", tt.Texts())
+	}
+
+	// Switch to Shortcuts tab.
+	if err := tt.Click(loc.Shortcuts()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText(shortcut("K")) || tt.HasText(loc.DiffUnified()) {
+		t.Fatalf("shortcuts tab unexpected: %q", tt.Texts())
+	}
+
+	// Welcome window omits the Shortcuts tab and clamps an out-of-range tab.
+	w := &welcome{}
+	w.settings.open = true
+	w.settings.tab = settingsTabShortcuts
+	wt := ui.NewTester(w.view, 640, 640)
+	wt.Frame()
+	if wt.HasText(loc.Shortcuts()) || !wt.HasText(loc.SettingsTabGeneral()) || !wt.HasText(loc.SettingsTabView()) {
+		t.Fatalf("welcome tabs unexpected: %q", wt.Texts())
+	}
+	if w.settings.tab != settingsTabGeneral {
+		t.Fatalf("welcome tab not clamped: %d", w.settings.tab)
 	}
 }
