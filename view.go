@@ -160,12 +160,31 @@ func (a *app) toolbar(c *ui.Context) {
 		idle := a.busy == ""
 		w, _ := c.Size()
 		compact := w < 1000 // too narrow for the labels: icons only
-		toolBtn := func(name, label, tip string, disabled bool, menu func(m *ui.Menu)) bool {
-			b := ui.ButtonBase(c.Key("tb-" + name)).Size(uiDim(28), uiDim(28)).Radius(uiDim(5)).Center().Tooltip(tip).Label(label).Cursor(ui.CursorPointer).Disabled(disabled)
-			if b.Hovered() {
-				b.Background(t.Text.Alpha(0.12))
+		// No border until hovered; the corners 15% of the height.
+		toolBtn := func(name, label, text, tip string, disabled bool, menu func(m *ui.Menu)) bool {
+			h := uiDim(28)
+			asIcon := compact && name != ""
+			b := ui.ButtonBase(c.Key("tb-" + label)).Radius(h * 0.15).Center().Tooltip(tip).Label(label).Cursor(ui.CursorPointer).Disabled(disabled)
+			if asIcon {
+				b.Size(h, h)
+			} else {
+				b.Height(h).Padding(0, 10)
 			}
-			b.Children(func() { ui.Icon(c, icons[name]).Size(uiDim(16), uiDim(16)).TextColor(t.Text) })
+			b.BorderWidth(1).BorderColor(t.Border.Alpha(0))
+			if b.Hovered() && !disabled {
+				b.BorderColor(t.Border)
+			}
+			color := t.Text
+			if disabled {
+				color = t.TextMuted
+			}
+			b.Children(func() {
+				if asIcon {
+					ui.Icon(c, icons[name]).Size(uiDim(16), uiDim(16)).TextColor(color)
+				} else {
+					ui.Text(c, text).TextColor(color).SingleLine()
+				}
+			})
 			if menu != nil {
 				b.Menu(menu)
 				return false
@@ -187,11 +206,7 @@ func (a *app) toolbar(c *ui.Context) {
 						}
 					}
 				}
-				if compact {
-					toolBtn("download", loc.Fetch(), loc.Fetch(), !idle, fetchMenu)
-					return
-				}
-				ui.Button(c, loc.Fetch()+" ▾").Label(loc.Fetch()).Disabled(!idle).Menu(fetchMenu)
+				toolBtn("download", loc.Fetch(), loc.Fetch()+" ▾", loc.Fetch(), !idle, fetchMenu)
 			},
 		}
 		// The commits there are to pull and to push, on the buttons that
@@ -220,21 +235,11 @@ func (a *app) toolbar(c *ui.Context) {
 					pull(git.PullRebase)
 				}
 			}
-			if compact {
-				toolBtn("arrow-down-to-line", loc.Pull(), pullTip, !canPull, pullMenu)
-				return
-			}
-			ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!canPull).Menu(pullMenu)
+			toolBtn("arrow-down-to-line", loc.Pull(), pullText+" ▾", pullTip, !canPull, pullMenu)
 		}
 		// The pull most made, at a click beside the others (#63).
 		buttons["pullMerge"] = func() {
-			if compact {
-				if toolBtn("git-merge", loc.PullMerge(), loc.PullMergeTooltip(), !canPull, nil) {
-					pull(git.PullMerge)
-				}
-				return
-			}
-			if ui.Button(c, loc.PullMerge()).Tooltip(loc.PullMergeTooltip()).Disabled(!canPull).Clicked() {
+			if toolBtn("git-merge", loc.PullMerge(), loc.PullMerge(), loc.PullMergeTooltip(), !canPull, nil) {
 				pull(git.PullMerge)
 			}
 		}
@@ -243,24 +248,12 @@ func (a *app) toolbar(c *ui.Context) {
 			pushTip = loc.CommitsToPush(st.Ahead) + " · " + pushTip
 		}
 		buttons["push"] = func() {
-			if compact {
-				if toolBtn("upload", loc.PushMenu(), pushTip, !idle || st.Branch == "", nil) {
-					a.openPush()
-				}
-				return
-			}
-			if ui.Button(c, pushText).Label(loc.PushMenu()).Tooltip(pushTip).Disabled(!idle || st.Branch == "").Clicked() {
+			if toolBtn("upload", loc.PushMenu(), pushText, pushTip, !idle || st.Branch == "", nil) {
 				a.openPush()
 			}
 		}
 		buttons["refresh"] = func() {
-			if compact {
-				if toolBtn("refresh", loc.Refresh(), loc.Refresh()+" · "+shortcut("R"), false, nil) {
-					a.refresh()
-				}
-				return
-			}
-			if ui.Button(c, loc.Refresh()).Tooltip(shortcut("R")).Clicked() {
+			if toolBtn("refresh", loc.Refresh(), loc.Refresh(), loc.Refresh()+" · "+shortcut("R"), false, nil) {
 				a.refresh()
 			}
 		}
@@ -270,8 +263,10 @@ func (a *app) toolbar(c *ui.Context) {
 				c.Key("toolbar-" + key)
 				buttons[key]()
 			}
-			a.commentsButton(c)
-			toolBtn("props", loc.Repository(), loc.Repository(), false, a.repoMenu)
+			a.commentsButton(c, toolBtn)
+			asIconBtn := toolBtn
+			compact = true // the repository menu is always an icon
+			asIconBtn("props", loc.Repository(), "", loc.Repository(), false, a.repoMenu)
 		})
 	})
 }

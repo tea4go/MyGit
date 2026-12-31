@@ -338,11 +338,11 @@ func (a *app) copyComments() {
 
 // commentsButton is the toolbar's, while there are comments: to copy them
 // or throw them away.
-func (a *app) commentsButton(c *ui.Context) {
+func (a *app) commentsButton(c *ui.Context, btn func(name, label, text, tip string, disabled bool, menu func(m *ui.Menu)) bool) {
 	if len(a.comments) == 0 {
 		return
 	}
-	ui.Button(c, loc.CommentsMenu(len(a.comments))+" ▾").Label(loc.CommentsMenu(len(a.comments))).Menu(func(m *ui.Menu) {
+	btn("", loc.CommentsMenu(len(a.comments)), loc.CommentsMenu(len(a.comments))+" ▾", loc.CommentsMenu(len(a.comments)), false, func(m *ui.Menu) {
 		if m.Item(loc.CopyComments()).Chosen() {
 			a.copyComments()
 		}
