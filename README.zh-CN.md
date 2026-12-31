@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Binaryify/MyGit/actions/workflows/ci.yml"><img src="https://github.com/Binaryify/MyGit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/tea4go/MyGit/actions/workflows/ci.yml"><img src="https://github.com/tea4go/MyGit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20芯片-111?logo=apple" alt="macOS">
   <img src="https://img.shields.io/badge/Windows-x64-0078D4?logo=windows" alt="Windows">
   <img src="https://img.shields.io/badge/Linux-x64-FCC624?logo=linux&logoColor=111" alt="Linux">
@@ -103,14 +103,14 @@ MyGit 读取靠解析 `git` 的输出，所有改动都交给 `git` 命令本身
 
 | 平台 | 下载 |
 |---|---|
-| macOS（Apple 芯片） | [MyGit-macos-arm64.dmg](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-macos-arm64.dmg) |
-| Windows（x64） | [安装程序](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-windows-amd64-setup.exe) · [zip](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-windows-amd64.zip) |
-| Linux（x64） | [.deb](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-linux-amd64.deb)，或用下面的脚本 |
+| macOS（Apple 芯片） | [MyGit-macos-arm64.dmg](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-macos-arm64.dmg) |
+| Windows（x64） | [安装程序](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-windows-amd64-setup.exe) · [zip](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-windows-amd64.zip) |
+| Linux（x64） | [.deb](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-linux-amd64.deb)，或用下面的脚本 |
 
 Linux 上这条命令把 MyGit 装到 `~/.local`，不需要 root：
 
 ```bash
-curl -fsSL https://github.com/Binaryify/MyGit/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/tea4go/MyGit/releases/latest/download/install.sh | sh
 ```
 
 MyGit 暂未经过 Apple 公证。如果 macOS 提示无法打开，先把它拖进「应用程序」，再运行：
@@ -121,7 +121,7 @@ xattr -dr com.apple.quarantine /Applications/MyGit.app
 
 Windows 安装程序暂时也没有代码签名。如果 Windows 提示「已保护你的电脑」，点「更多信息」，再点「仍要运行」。
 
-MyGit 需要 `PATH` 里有 `git`，安装后会自动更新。不支持 Intel Mac。所有版本见 [Releases 页面](https://github.com/Binaryify/MyGit/releases)。
+MyGit 需要 `PATH` 里有 `git`，安装后会自动更新。不支持 Intel Mac。所有版本见 [Releases 页面](https://github.com/tea4go/MyGit/releases)。
 
 想从源码构建，见[开发](#开发)。
 
@@ -144,7 +144,7 @@ MyGit 需要 `PATH` 里有 `git`，安装后会自动更新。不支持 Intel Ma
 ## 开发
 
 ```bash
-git clone https://github.com/Binaryify/MyGit.git && cd MyGit   # 需要 Go 1.27 或更新版本
+git clone https://github.com/tea4go/MyGit.git && cd MyGit   # 需要 Go 1.27 或更新版本
 go tool mygo dev      # 运行，改动后自动重新加载
 go test ./...         # 测试，界面测试也不需要窗口
 go tool mygo build -platform darwin/arm64,windows/amd64,linux/amd64

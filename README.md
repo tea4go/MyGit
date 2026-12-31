@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Binaryify/MyGit/actions/workflows/ci.yml"><img src="https://github.com/Binaryify/MyGit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/tea4go/MyGit/actions/workflows/ci.yml"><img src="https://github.com/tea4go/MyGit/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/macOS-Apple%20silicon-111?logo=apple" alt="macOS">
   <img src="https://img.shields.io/badge/Windows-x64-0078D4?logo=windows" alt="Windows">
   <img src="https://img.shields.io/badge/Linux-x64-FCC624?logo=linux&logoColor=111" alt="Linux">
@@ -103,14 +103,14 @@ Download the latest release:
 
 | Platform | Download |
 |---|---|
-| macOS (Apple silicon) | [MyGit-macos-arm64.dmg](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-macos-arm64.dmg) |
-| Windows (x64) | [Installer](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-windows-amd64-setup.exe) · [zip](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-windows-amd64.zip) |
-| Linux (x64) | [.deb](https://github.com/Binaryify/MyGit/releases/latest/download/MyGit-linux-amd64.deb), or the script below |
+| macOS (Apple silicon) | [MyGit-macos-arm64.dmg](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-macos-arm64.dmg) |
+| Windows (x64) | [Installer](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-windows-amd64-setup.exe) · [zip](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-windows-amd64.zip) |
+| Linux (x64) | [.deb](https://github.com/tea4go/MyGit/releases/latest/download/MyGit-linux-amd64.deb), or the script below |
 
 On Linux, this installs MyGit for you in `~/.local`, without root:
 
 ```bash
-curl -fsSL https://github.com/Binaryify/MyGit/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/tea4go/MyGit/releases/latest/download/install.sh | sh
 ```
 
 MyGit isn't notarized by Apple yet. If macOS says it can't be opened, move it to Applications and run:
@@ -121,7 +121,7 @@ xattr -dr com.apple.quarantine /Applications/MyGit.app
 
 The Windows installer isn't code-signed yet either. If Windows says it protected your PC, choose **More info**, then **Run anyway**.
 
-MyGit needs `git` on the `PATH`, and updates itself once installed. Intel Macs aren't supported. All releases are on the [releases page](https://github.com/Binaryify/MyGit/releases).
+MyGit needs `git` on the `PATH`, and updates itself once installed. Intel Macs aren't supported. All releases are on the [releases page](https://github.com/tea4go/MyGit/releases).
 
 To build it from source instead, see [Development](#development).
 
@@ -144,7 +144,7 @@ To build it from source instead, see [Development](#development).
 ## Development
 
 ```bash
-git clone https://github.com/Binaryify/MyGit.git && cd MyGit   # needs Go 1.27 or later
+git clone https://github.com/tea4go/MyGit.git && cd MyGit   # needs Go 1.27 or later
 go tool mygo dev      # run, reloading on changes
 go test ./...         # the tests, the UI's included, need no window
 go tool mygo build -platform darwin/arm64,windows/amd64,linux/amd64

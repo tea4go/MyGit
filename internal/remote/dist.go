@@ -20,7 +20,7 @@ import (
 
 // PublicKey signs the helpers published with a release: the app's update
 // key, updates.publicKey of mygo.json.
-const PublicKey = "q5C+iL6+Y6YsRMOB9qGLiQyaz7RW3lwtF9eqh4q10fI="
+const PublicKey = "RjFVbi3fV039MAOsxfc07qkBzT6DetRDLT23+PZmrW4="
 
 var publicKey = PublicKey // another in tests
 
