@@ -264,13 +264,15 @@ func (a *app) toolbar(c *ui.Context) {
 				a.refresh()
 			}
 		}
-		// Those the settings show, in their order (#64).
-		for _, key := range prefs.toolbar() {
-			c.Key("toolbar-" + key)
-			buttons[key]()
-		}
-		a.commentsButton(c)
-		ui.Button(c, "⋯").Label(loc.Repository()).Menu(a.repoMenu)
+		// Those the settings show, in their order (#64), 2px apart.
+		ui.Row(c).Gap(2).AlignItems(ui.Center).Children(func() {
+			for _, key := range prefs.toolbar() {
+				c.Key("toolbar-" + key)
+				buttons[key]()
+			}
+			a.commentsButton(c)
+			toolBtn("props", loc.Repository(), loc.Repository(), false, a.repoMenu)
+		})
 	})
 }
 
