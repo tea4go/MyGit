@@ -162,3 +162,22 @@ func TestScenarioDeleteRemoteBranchAsksForItsName(t *testing.T) {
 		t.Fatalf("no warning: %q", tt.Texts())
 	}
 }
+
+func TestBranchContextMenuMergeGroup(t *testing.T) {
+	tt := newTester(t)
+	tt.click(t, loc.Branches())
+	tt.rightClickBranch(t, 0) // feature, while current branch is main
+	menu := tt.Menu()
+	wantPrefix := []string{
+		loc.BranchSwitch(),
+		"-",
+		"与选择分支 main 比较",
+		"合并到选择分支 main",
+		"将选择分支 main 变基到此",
+		"-",
+		loc.BranchNewFrom(),
+	}
+	if len(menu) < len(wantPrefix) || !slices.Equal(menu[:len(wantPrefix)], wantPrefix) {
+		t.Fatalf("menu = %q, want prefix %q", menu, wantPrefix)
+	}
+}

@@ -328,6 +328,7 @@ func (a *app) mergeItems(m *ui.Menu, rev string) {
 	if cur == "" {
 		cur = "HEAD"
 	}
+	m.Separator()
 	if a.chose(m.Item(loc.CompareWith(cur))) {
 		a.showCompare(loc.CompareTitle(cur, shortRev(rev)), "HEAD", rev)
 	}
@@ -337,6 +338,7 @@ func (a *app) mergeItems(m *ui.Menu, rev string) {
 	if a.chose(m.Item(loc.RebaseOnto(cur))) {
 		a.run(loc.OpRebaseOnto(shortRev(rev)), func(ctx context.Context) error { return a.repo.Rebase(ctx, rev) }, nil)
 	}
+	m.Separator()
 }
 
 // newBranch asks for a branch's name, made at start (HEAD when empty) and
