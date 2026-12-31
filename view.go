@@ -844,12 +844,16 @@ func (a *app) detailView(c *ui.Context) {
 		case d.blame != nil:
 			a.blameView(c, d.blame)
 		case d.commit != nil:
-			if d.pr != nil {
+			switch {
+			case d.pr != nil:
 				a.pullHeader(c, d.pr)
-			} else {
+				ui.Split(c.Key("files"), &a.filesW, func() { a.filesPane(c) }, func() { a.diffView(c) }).Grow(1)
+			case comparing(d.commit):
 				a.commitHeader(c, d.commit)
+				ui.Split(c.Key("files"), &a.filesW, func() { a.filesPane(c) }, func() { a.diffView(c) }).Grow(1)
+			default:
+				a.commitDetail(c, d.commit)
 			}
-			ui.Split(c.Key("files"), &a.filesW, func() { a.filesPane(c) }, func() { a.diffView(c) }).Grow(1)
 		case d.merge != nil:
 			a.mergeView(c, d.merge)
 		case d.all != nil:
@@ -900,39 +904,18 @@ func (a *app) detailView(c *ui.Context) {
 	})
 }
 
-func (a *app) commitHeader(c *ui.Context, cm *git.Commit) {
+const (
+	detailTabMessage = iota
+	detailTabFiles
+)
+
+func (a *app) commitDetail(c *ui.Context, cm *git.Commit) {
 	t := c.Theme()
 	d := &a.detail
-	ui.Column(c).Padding(8, 12).Gap(3).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Selectable().ContextMenu(func(m *ui.Menu) {
-		if !comparing(cm) && m.Item(loc.CopyShortHash()).Chosen() { // a comparison has none of its own
-			a.copyText(cm.Short())
-		}
-		if m.Item(loc.CopyMessage()).Chosen() {
-			a.copyText(cm.Subject)
-		}
-		m.Separator()
-		m.EditItems()
-	}).Children(func() {
-		ui.Text(c, cm.Subject).Bold().SingleLine()
-		if comparing(cm) {
-			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-				ui.Text(c, loc.FilesDiffer(len(d.files))).TextColor(t.TextMuted)
-				ui.Box(c).Grow(1)
-				a.foldToggle(c)
-				a.annotateToggle(c)
-				a.popButton(c)
-				a.whitespaceMenu(c)
-				if diffs := a.shownDiffs(); len(diffs) > 0 {
-					wrapToggle(c, diffs...)
-				}
-			})
-			return
-		}
-		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, cm.Short()).Font(codeFontFamily()).TextColor(t.Accent).Tooltip(cm.Hash)
-			ui.Text(c, cm.Author).TextColor(t.TextMuted)
-			ui.Text(c, cm.Time.Format("2006-01-02 15:04")).TextColor(t.TextMuted)
-			ui.Box(c).Grow(1)
+	ui.Row(c).Padding(0, 12, 0, 8).Gap(10).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
+		ui.Tabs(c.Key("detail-tabs"), &a.detailTab, loc.DetailTabMessage(), loc.DetailTabFiles())
+		ui.Box(c).Grow(1)
+		if a.detailTab == detailTabFiles {
 			a.changeNav(c)
 			a.foldToggle(c)
 			a.annotateToggle(c)
@@ -951,10 +934,65 @@ func (a *app) commitHeader(c *ui.Context, cm *git.Commit) {
 					a.showParent(slices.Index(labels, label))
 				}
 			}
-		})
-		if body := strings.TrimSpace(strings.TrimPrefix(d.message, cm.Subject)); body != "" {
-			ui.Text(c, body).TextColor(t.TextMuted).Wrap().MaxLines(6)
 		}
+	})
+	switch a.detailTab {
+	case detailTabMessage:
+		a.commitMessageTab(c, cm)
+	default:
+		ui.Split(c.Key("files"), &a.filesW, func() { a.filesPane(c) }, func() { a.diffView(c) }).Grow(1)
+	}
+}
+
+func (a *app) commitMessageTab(c *ui.Context, cm *git.Commit) {
+	t := c.Theme()
+	d := &a.detail
+	ui.Scroll(c.Key("commit-message")).Grow(1).Basis(0).Children(func() {
+		ui.Column(c).Padding(10, 12).Gap(6).Selectable().ContextMenu(func(m *ui.Menu) {
+			if m.Item(loc.CopyShortHash()).Chosen() {
+				a.copyText(cm.Short())
+			}
+			if m.Item(loc.CopyMessage()).Chosen() {
+				a.copyText(cm.Subject)
+			}
+			m.Separator()
+			m.EditItems()
+		}).Children(func() {
+			ui.Text(c, cm.Subject).Bold().Wrap()
+			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+				ui.Text(c, cm.Short()).Font(codeFontFamily()).TextColor(t.Accent).Tooltip(cm.Hash)
+				ui.Text(c, cm.Author).TextColor(t.TextMuted)
+				ui.Text(c, cm.Time.Format("2006-01-02 15:04")).TextColor(t.TextMuted)
+			})
+			if body := strings.TrimSpace(strings.TrimPrefix(d.message, cm.Subject)); body != "" {
+				ui.Text(c, body).TextColor(t.TextMuted).Wrap()
+			}
+		})
+	})
+}
+
+func (a *app) commitHeader(c *ui.Context, cm *git.Commit) {
+	t := c.Theme()
+	d := &a.detail
+	ui.Column(c).Padding(8, 12).Gap(3).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Selectable().ContextMenu(func(m *ui.Menu) {
+		if m.Item(loc.CopyMessage()).Chosen() {
+			a.copyText(cm.Subject)
+		}
+		m.Separator()
+		m.EditItems()
+	}).Children(func() {
+		ui.Text(c, cm.Subject).Bold().SingleLine()
+		ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
+			ui.Text(c, loc.FilesDiffer(len(d.files))).TextColor(t.TextMuted)
+			ui.Box(c).Grow(1)
+			a.foldToggle(c)
+			a.annotateToggle(c)
+			a.popButton(c)
+			a.whitespaceMenu(c)
+			if diffs := a.shownDiffs(); len(diffs) > 0 {
+				wrapToggle(c, diffs...)
+			}
+		})
 	})
 }
 

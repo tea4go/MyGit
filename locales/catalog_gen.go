@@ -6813,3 +6813,23 @@ func SettingsTabView() string { return In(i18n.Locale()).SettingsTabView() }
 func (msgs Messages) SettingsTabView() string {
 	return Catalog.Format(msgs.locale, "settingsTabView", nil)
 }
+
+// DetailTabMessage says "Commit Message"
+// in the language the app shows.
+func DetailTabMessage() string { return In(i18n.Locale()).DetailTabMessage() }
+
+// DetailTabMessage says "Commit Message"
+// in the language of msgs.
+func (msgs Messages) DetailTabMessage() string {
+	return Catalog.Format(msgs.locale, "detailTabMessage", nil)
+}
+
+// DetailTabFiles says "Changed Files"
+// in the language the app shows.
+func DetailTabFiles() string { return In(i18n.Locale()).DetailTabFiles() }
+
+// DetailTabFiles says "Changed Files"
+// in the language of msgs.
+func (msgs Messages) DetailTabFiles() string {
+	return Catalog.Format(msgs.locale, "detailTabFiles", nil)
+}

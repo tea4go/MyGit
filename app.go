@@ -83,8 +83,9 @@ type app struct {
 	recall    int
 	recallEnd bool // put the caret after the message brought back
 
-	detail   detail
-	compared *detail      // the comparison left for another detail, to go back to (#51)
+	detail    detail
+	detailTab int          // the commit detail's tab: message or changed files
+	compared  *detail      // the comparison left for another detail, to go back to (#51)
 	fileList ui.ListState // of the commit's files
 	fileRow  int          // its row chosen, a file's or, shown as a tree, a folder's
 
@@ -170,6 +171,7 @@ type detail struct {
 
 func newApp(repo *git.Repo) *app {
 	return &app{repo: repo, scope: git.Scope{Ref: "HEAD"}, online: make(chan struct{}, 1), logSel: -1, stagedSel: -1, unstagedSel: -1, stashSel: -1,
+		detailTab: detailTabFiles,
 		sidebarW: prefs.SidebarW, logH: prefs.LogH, filesW: prefs.FilesW, stagedPct: prefs.StagedPct,
 		unfolded: map[string]bool{}, viewed: map[string]bool{}, pullReviews: map[int]*pullReview{}, chosen: map[string]bool{}}
 }

@@ -1879,5 +1879,7 @@
   "codeFontBold": "Bold",
   "fontDefault": "Default",
   "settingsTabGeneral": "General",
-  "settingsTabView": "View & Diff"
+  "settingsTabView": "View & Diff",
+  "detailTabMessage": "Commit Message",
+  "detailTabFiles": "Changed Files"
 }

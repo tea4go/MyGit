@@ -673,5 +673,7 @@
   "codeFontBold": "粗體",
   "fontDefault": "預設",
   "settingsTabGeneral": "一般",
-  "settingsTabView": "檢視與差異"
+  "settingsTabView": "檢視與差異",
+  "detailTabMessage": "提交資訊",
+  "detailTabFiles": "變更檔案"
 }
