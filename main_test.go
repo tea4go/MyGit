@@ -1672,20 +1672,40 @@ func TestWhitespaceSettingsKept(t *testing.T) {
 
 func TestParseOpenArgs(t *testing.T) {
 	cases := []struct {
-		args       []string
-		wantDir    string
-		wantCommit string
+		args []string
+		want openOptions
 	}{
-		{[]string{`C:\repo`}, `C:\repo`, ""},
-		{[]string{`C:\repo`, "--commit", "abc12345"}, `C:\repo`, "abc12345"},
-		{[]string{"--commit=abc12345", `C:\repo`}, `C:\repo`, "abc12345"},
-		{[]string{"-commit", "deadbeef"}, "", "deadbeef"},
+		{[]string{`C:\repo`}, openOptions{dir: `C:\repo`}},
+		{[]string{`C:\repo`, "--commit", "abc12345"}, openOptions{dir: `C:\repo`, commit: "abc12345"}},
+		{[]string{"--commit=abc12345", `C:\repo`, "--no-sidebar"}, openOptions{dir: `C:\repo`, commit: "abc12345", noSidebar: true}},
+		{[]string{"-no-sidebar", "-commit", "deadbeef"}, openOptions{commit: "deadbeef", noSidebar: true}},
 	}
 	for _, tc := range cases {
-		dir, commit := parseOpenArgs(tc.args)
-		if dir != tc.wantDir || commit != tc.wantCommit {
-			t.Errorf("parseOpenArgs(%v) = (%q, %q), want (%q, %q)", tc.args, dir, commit, tc.wantDir, tc.wantCommit)
+		got := parseOpenArgs(tc.args)
+		if got != tc.want {
+			t.Errorf("parseOpenArgs(%v) = %+v, want %+v", tc.args, got, tc.want)
 		}
+	}
+}
+
+func TestPerWindowSidebarOverride(t *testing.T) {
+	defer func(h bool) { prefs.SidebarHidden = h }(prefs.SidebarHidden)
+	prefs.SidebarHidden = false
+
+	a := newApp(testRepo(t))
+	if a.isSidebarHidden() {
+		t.Fatal("sidebar should follow prefs (visible) by default")
+	}
+	a.setSidebarHidden(true)
+	if !a.isSidebarHidden() {
+		t.Fatal("sidebar should be hidden when per-window override is true")
+	}
+	if prefs.SidebarHidden {
+		t.Fatal("per-window override must not mutate global prefs.SidebarHidden")
+	}
+	a.toggleSidebar()
+	if a.isSidebarHidden() || prefs.SidebarHidden {
+		t.Fatal("toggling overridden sidebar should restore visibility without mutating prefs")
 	}
 }
 

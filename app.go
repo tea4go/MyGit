@@ -38,9 +38,10 @@ type app struct {
 	logSel    int
 	logChosen     ui.Selection[any] // the commits chosen, two to compare
 	logGen        int               // the load running; the batches of older ones are dropped
-	loading       bool
-	pendingCommit string // commit hash requested on open to select once history loads
-	refs          string // the refs the history was read at, to reload it when they move
+	loading         bool
+	pendingCommit   string // commit hash requested on open to select once history loads
+	sidebarOverride *bool  // per-window sidebar override (e.g. --no-sidebar), leaving prefs untouched
+	refs            string // the refs the history was read at, to reload it when they move
 	scope     git.Scope
 
 	// The history's search: the rows of the commits that match it.
@@ -571,6 +572,18 @@ func (a *app) loadLog() {
 			}
 		})
 	}()
+}
+
+func (a *app) isSidebarHidden() bool {
+	if a.sidebarOverride != nil {
+		return *a.sidebarOverride
+	}
+	return prefs.SidebarHidden
+}
+
+func (a *app) setSidebarHidden(hidden bool) {
+	v := hidden
+	a.sidebarOverride = &v
 }
 
 // focusCommit selects and reveals hash, waiting for the history load if it is

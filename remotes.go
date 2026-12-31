@@ -152,7 +152,7 @@ func (a *app) repoItems(m *ui.Menu) {
 // appItems are the menu's things of the app: the sidebar, other
 // repositories, the helper and the settings.
 func (a *app) appItems(m *ui.Menu) {
-	if m.Item(loc.Sidebar()).Checked(!prefs.SidebarHidden).Chosen() {
+	if m.Item(loc.Sidebar()).Checked(!a.isSidebarHidden()).Chosen() {
 		a.toggleSidebar()
 	}
 	m.Separator()

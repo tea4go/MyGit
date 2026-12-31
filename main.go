@@ -105,26 +105,35 @@ func main() {
 	}
 }
 
+type openOptions struct {
+	dir       string
+	commit    string
+	noSidebar bool
+}
+
 // parseOpenArgs splits command-line arguments into the optional repository
-// path and the optional --commit target.
-func parseOpenArgs(args []string) (dirArg, commit string) {
+// path, --commit target, and --no-sidebar flag.
+func parseOpenArgs(args []string) openOptions {
+	var opts openOptions
 	for i := 0; i < len(args); i++ {
 		arg := args[i]
 		switch {
 		case arg == "--commit" || arg == "-commit":
 			if i+1 < len(args) {
 				i++
-				commit = strings.TrimSpace(args[i])
+				opts.commit = strings.TrimSpace(args[i])
 			}
 		case strings.HasPrefix(arg, "--commit="):
-			commit = strings.TrimSpace(strings.TrimPrefix(arg, "--commit="))
+			opts.commit = strings.TrimSpace(strings.TrimPrefix(arg, "--commit="))
 		case strings.HasPrefix(arg, "-commit="):
-			commit = strings.TrimSpace(strings.TrimPrefix(arg, "-commit="))
-		case dirArg == "":
-			dirArg = arg
+			opts.commit = strings.TrimSpace(strings.TrimPrefix(arg, "-commit="))
+		case arg == "--no-sidebar" || arg == "-no-sidebar":
+			opts.noSidebar = true
+		case opts.dir == "":
+			opts.dir = arg
 		}
 	}
-	return dirArg, commit
+	return opts
 }
 
 // openArg opens the repository named by a command line's arguments, or
@@ -133,26 +142,26 @@ func parseOpenArgs(args []string) (dirArg, commit string) {
 // when the app starts from Finder or the Start menu, in /, where it doesn't
 // look for repositories below.
 func openArg(args []string, cwd string) {
-	dirArg, commit := parseOpenArgs(args)
-	if dirArg != "" {
-		if host, dir, ok := parseLocation(dirArg); ok && !exists(filepath.Join(cwd, dirArg)) {
+	opts := parseOpenArgs(args)
+	if opts.dir != "" {
+		if host, dir, ok := parseLocation(opts.dir); ok && !exists(filepath.Join(cwd, opts.dir)) {
 			showWelcome()
 			welcomeWin.connect(host, dir)
 			return
 		}
 	}
 	dir := cwd
-	if dirArg != "" {
-		dir = dirArg
+	if opts.dir != "" {
+		dir = opts.dir
 		if !filepath.IsAbs(dir) {
 			dir = filepath.Join(cwd, dir)
 		}
 	}
 	var err error
-	if dirArg != "" {
-		err = openLocalAt(dir, commit)
+	if opts.dir != "" {
+		err = openLocalWithOptions(dir, opts)
 	} else if repo, rerr := git.Open(dir); rerr == nil {
-		openAt(repo, commit)
+		openWithOptions(repo, opts)
 	} else {
 		err = rerr
 	}
@@ -160,7 +169,7 @@ func openArg(args []string, cwd string) {
 		return
 	}
 	showWelcome()
-	if dirArg != "" { // a folder asked for that didn't open: say why
+	if opts.dir != "" { // a folder asked for that didn't open: say why
 		welcomeWin.failed(dir, err)
 	}
 }
@@ -173,21 +182,25 @@ func openDir(dir string) {
 }
 
 // open shows a repository's window, the one open already if there is one.
-func open(repo *git.Repo) { openAt(repo, "") }
+func open(repo *git.Repo) { openWithOptions(repo, openOptions{}) }
 
-// openAt shows a repository's window and, when commit is non-empty, selects
-// and reveals that commit.
-func openAt(repo *git.Repo, commit string) {
+// openWithOptions shows a repository's window applying optional launch flags
+// such as --commit and --no-sidebar.
+func openWithOptions(repo *git.Repo, opts openOptions) {
 	key := repo.Location()
 	remember(repo.Host(), repo.Dir)
 	if a := appAt(key); a != nil {
 		if a.ws != nil {
 			a.ws.activate(slices.Index(a.ws.apps, a))
 		}
+		if opts.noSidebar {
+			a.setSidebarHidden(true)
+			a.win.Invalidate()
+		}
 		a.win.Show()
 		a.win.Focus()
-		if commit != "" {
-			a.focusCommit(commit)
+		if opts.commit != "" {
+			a.focusCommit(opts.commit)
 		}
 		return
 	}
@@ -196,7 +209,10 @@ func openAt(repo *git.Repo, commit string) {
 		title = repo.Name() + " — " + hostName(repo.Host())
 	}
 	a := newApp(repo)
-	a.pendingCommit = commit
+	a.pendingCommit = opts.commit
+	if opts.noSidebar {
+		a.setSidebarHidden(true)
+	}
 	a.win = mygo.NewWindow(customTitleBar(mygo.WindowOptions{
 		Title:     title,
 		Width:     1200,

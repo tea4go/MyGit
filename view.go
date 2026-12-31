@@ -59,7 +59,7 @@ func (a *app) view(c *ui.Context) {
 		history := func() {
 			ui.SplitVertical(c, &a.logH, func() { a.logView(c) }, func() { a.detailView(c) }).Fill()
 		}
-		if prefs.SidebarHidden {
+		if a.isSidebarHidden() {
 			ui.Column(c).Grow(1).Basis(0).Children(history)
 		} else {
 			ui.Split(c, &a.sidebarW, func() {
@@ -290,8 +290,14 @@ func (a *app) upstreamCounts(c *ui.Context, st git.Status) {
 }
 
 // toggleSidebar hides the sidebar, or shows it again, both the repository's
-// and the workspace's, keeping the choice for the next launch.
+// and the workspace's, keeping the choice for the next launch unless this
+// window was opened with a per-window sidebar override.
 func (a *app) toggleSidebar() {
+	if a.sidebarOverride != nil {
+		v := !*a.sidebarOverride
+		a.sidebarOverride = &v
+		return
+	}
 	prefs.SidebarHidden = !prefs.SidebarHidden
 	prefs.save()
 }
@@ -299,7 +305,7 @@ func (a *app) toggleSidebar() {
 // sidebarLabel says what the toggle does now, as its button and the
 // commands name it.
 func (a *app) sidebarLabel() string {
-	if prefs.SidebarHidden {
+	if a.isSidebarHidden() {
 		return loc.ShowSidebar()
 	}
 	return loc.HideSidebar()

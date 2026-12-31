@@ -223,17 +223,17 @@ func firstErr(a, b error) error {
 
 // openLocal opens the repository dir is in on this computer, or the
 // workspace of those under it.
-func openLocal(dir string) error { return openLocalAt(dir, "") }
+func openLocal(dir string) error { return openLocalWithOptions(dir, openOptions{}) }
 
-// openLocalAt opens the repository dir is in (revealing commit when non-empty)
-// or the workspace of those under it.
-func openLocalAt(dir, commit string) error {
+// openLocalWithOptions opens the repository dir is in (applying launch options
+// such as --commit and --no-sidebar) or the workspace of those under it.
+func openLocalWithOptions(dir string, opts openOptions) error {
 	whole, repos, err := openFolders(context.Background(), git.Local, listLocal, dir)
 	if err != nil {
 		return err
 	}
 	if len(repos) == 1 {
-		openAt(repos[0], commit)
+		openWithOptions(repos[0], opts)
 		return nil
 	}
 	show("", whole, repos)
