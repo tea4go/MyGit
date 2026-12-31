@@ -84,6 +84,10 @@ func (a *app) blameView(c *ui.Context, b *blame) {
 	})
 }
 
+func commitMatches(fullHash, target string) bool {
+	return fullHash == target || (len(target) >= 4 && strings.HasPrefix(fullHash, target))
+}
+
 // revealCommit chooses a commit in the history alone, as a click does,
 // and scrolls to it, or shows it alone when the history shown leaves it
 // out, as its branch filter may. The commits ⌘-clicked to compare are
@@ -92,9 +96,9 @@ func (a *app) revealCommit(hash string) {
 	a.search = ""
 	a.logChosen.Clear()
 	for i := range a.commits {
-		if a.commits[i].Hash == hash {
+		if commitMatches(a.commits[i].Hash, hash) {
 			a.logSel = i
-			a.logChosen.Add(hash)
+			a.logChosen.Add(a.commits[i].Hash)
 			a.logList.ScrollTo(i, ui.Center)
 			a.showCommit(i)
 			return

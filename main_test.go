@@ -1669,3 +1669,55 @@ func TestWhitespaceSettingsKept(t *testing.T) {
 		}
 	}
 }
+
+func TestParseOpenArgs(t *testing.T) {
+	cases := []struct {
+		args       []string
+		wantDir    string
+		wantCommit string
+	}{
+		{[]string{`C:\repo`}, `C:\repo`, ""},
+		{[]string{`C:\repo`, "--commit", "abc12345"}, `C:\repo`, "abc12345"},
+		{[]string{"--commit=abc12345", `C:\repo`}, `C:\repo`, "abc12345"},
+		{[]string{"-commit", "deadbeef"}, "", "deadbeef"},
+	}
+	for _, tc := range cases {
+		dir, commit := parseOpenArgs(tc.args)
+		if dir != tc.wantDir || commit != tc.wantCommit {
+			t.Errorf("parseOpenArgs(%v) = (%q, %q), want (%q, %q)", tc.args, dir, commit, tc.wantDir, tc.wantCommit)
+		}
+	}
+}
+
+func TestPendingCommitRevealedOnStart(t *testing.T) {
+	repo := testRepo(t)
+	tt0 := newTesterOn(repo)
+	if len(tt0.a.commits) < 2 {
+		t.Fatalf("expected at least 2 commits, got %d", len(tt0.a.commits))
+	}
+	target := tt0.a.commits[len(tt0.a.commits)-1]
+
+	// Start a fresh app with pendingCommit set to the short SHA.
+	a := newApp(repo)
+	a.pendingCommit = target.Hash[:8]
+	tt := &tester{a: a, queue: make(chan func(), 64)}
+	a.update = func(fn func()) { tt.queue <- fn }
+	tt.Tester = ui.NewTester(a.view, 1200, 800)
+	a.start()
+	tt.settle()
+
+	if a.detail.commit == nil || a.detail.commit.Hash != target.Hash {
+		t.Fatalf("detail commit = %v, want %s", a.detail.commit, target.Hash)
+	}
+	if a.logSel < 0 || a.commits[a.logSel].Hash != target.Hash {
+		t.Fatalf("logSel = %d, want commit %s", a.logSel, target.Hash)
+	}
+
+	// Focusing another commit after load should immediately select it.
+	other := a.commits[0]
+	a.focusCommit(other.Hash)
+	tt.settle()
+	if a.detail.commit == nil || a.detail.commit.Hash != other.Hash {
+		t.Fatalf("after focusCommit: detail commit = %v, want %s", a.detail.commit, other.Hash)
+	}
+}

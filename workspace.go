@@ -223,10 +223,18 @@ func firstErr(a, b error) error {
 
 // openLocal opens the repository dir is in on this computer, or the
 // workspace of those under it.
-func openLocal(dir string) error {
+func openLocal(dir string) error { return openLocalAt(dir, "") }
+
+// openLocalAt opens the repository dir is in (revealing commit when non-empty)
+// or the workspace of those under it.
+func openLocalAt(dir, commit string) error {
 	whole, repos, err := openFolders(context.Background(), git.Local, listLocal, dir)
 	if err != nil {
 		return err
+	}
+	if len(repos) == 1 {
+		openAt(repos[0], commit)
+		return nil
 	}
 	show("", whole, repos)
 	return nil

@@ -36,10 +36,11 @@ type app struct {
 	rows      []graph.Row
 	logList   ui.ListState
 	logSel    int
-	logChosen ui.Selection[any] // the commits chosen, two to compare
-	logGen    int               // the load running; the batches of older ones are dropped
-	loading   bool
-	refs      string // the refs the history was read at, to reload it when they move
+	logChosen     ui.Selection[any] // the commits chosen, two to compare
+	logGen        int               // the load running; the batches of older ones are dropped
+	loading       bool
+	pendingCommit string // commit hash requested on open to select once history loads
+	refs          string // the refs the history was read at, to reload it when they move
 	scope     git.Scope
 
 	// The history's search: the rows of the commits that match it.
@@ -535,8 +536,24 @@ func (a *app) loadLog() {
 						a.logSel = len(a.commits) + i
 					}
 				}
+				base := len(a.commits)
 				a.commits = append(a.commits, batch...)
 				a.rows = append(a.rows, rows...)
+				if a.pendingCommit != "" {
+					for i := range batch {
+						if commitMatches(batch[i].Hash, a.pendingCommit) {
+							idx := base + i
+							a.pendingCommit = ""
+							a.search = ""
+							a.logChosen.Clear()
+							a.logSel = idx
+							a.logChosen.Add(batch[i].Hash)
+							a.logList.ScrollTo(idx, ui.Center)
+							a.showCommit(idx)
+							break
+						}
+					}
+				}
 			})
 		})
 		a.update(func() {
@@ -547,8 +564,35 @@ func (a *app) loadLog() {
 			if err != nil {
 				a.errMsg = loc.ErrReadHistory(err.Error())
 			}
+			if a.pendingCommit != "" {
+				target := a.pendingCommit
+				a.pendingCommit = ""
+				a.revealCommit(target)
+			}
 		})
 	}()
+}
+
+// focusCommit selects and reveals hash, waiting for the history load if it is
+// still in progress.
+func (a *app) focusCommit(hash string) {
+	hash = strings.TrimSpace(hash)
+	if hash == "" {
+		return
+	}
+	if !a.loading && len(a.commits) > 0 {
+		a.pendingCommit = ""
+		a.revealCommit(hash)
+		return
+	}
+	a.pendingCommit = hash
+	for i := range a.commits {
+		if commitMatches(a.commits[i].Hash, hash) {
+			a.pendingCommit = ""
+			a.revealCommit(hash)
+			return
+		}
+	}
 }
 
 // showCommit loads the files a commit changed.

@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -104,31 +105,54 @@ func main() {
 	}
 }
 
+// parseOpenArgs splits command-line arguments into the optional repository
+// path and the optional --commit target.
+func parseOpenArgs(args []string) (dirArg, commit string) {
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		switch {
+		case arg == "--commit" || arg == "-commit":
+			if i+1 < len(args) {
+				i++
+				commit = strings.TrimSpace(args[i])
+			}
+		case strings.HasPrefix(arg, "--commit="):
+			commit = strings.TrimSpace(strings.TrimPrefix(arg, "--commit="))
+		case strings.HasPrefix(arg, "-commit="):
+			commit = strings.TrimSpace(strings.TrimPrefix(arg, "-commit="))
+		case dirArg == "":
+			dirArg = arg
+		}
+	}
+	return dirArg, commit
+}
+
 // openArg opens the repository named by a command line's arguments, or
 // the repositories under the folder they name; with none, the repository
 // of its working folder, or the welcome window when that isn't in one, as
 // when the app starts from Finder or the Start menu, in /, where it doesn't
 // look for repositories below.
 func openArg(args []string, cwd string) {
-	if len(args) > 0 {
-		if host, dir, ok := parseLocation(args[0]); ok && !exists(filepath.Join(cwd, args[0])) {
+	dirArg, commit := parseOpenArgs(args)
+	if dirArg != "" {
+		if host, dir, ok := parseLocation(dirArg); ok && !exists(filepath.Join(cwd, dirArg)) {
 			showWelcome()
 			welcomeWin.connect(host, dir)
 			return
 		}
 	}
 	dir := cwd
-	if len(args) > 0 {
-		dir = args[0]
+	if dirArg != "" {
+		dir = dirArg
 		if !filepath.IsAbs(dir) {
 			dir = filepath.Join(cwd, dir)
 		}
 	}
 	var err error
-	if len(args) > 0 {
-		err = openLocal(dir)
+	if dirArg != "" {
+		err = openLocalAt(dir, commit)
 	} else if repo, rerr := git.Open(dir); rerr == nil {
-		open(repo)
+		openAt(repo, commit)
 	} else {
 		err = rerr
 	}
@@ -136,7 +160,7 @@ func openArg(args []string, cwd string) {
 		return
 	}
 	showWelcome()
-	if len(args) > 0 { // a folder asked for that didn't open: say why
+	if dirArg != "" { // a folder asked for that didn't open: say why
 		welcomeWin.failed(dir, err)
 	}
 }
@@ -149,12 +173,22 @@ func openDir(dir string) {
 }
 
 // open shows a repository's window, the one open already if there is one.
-func open(repo *git.Repo) {
+func open(repo *git.Repo) { openAt(repo, "") }
+
+// openAt shows a repository's window and, when commit is non-empty, selects
+// and reveals that commit.
+func openAt(repo *git.Repo, commit string) {
 	key := repo.Location()
 	remember(repo.Host(), repo.Dir)
-	if a := apps[key]; a != nil {
+	if a := appAt(key); a != nil {
+		if a.ws != nil {
+			a.ws.activate(slices.Index(a.ws.apps, a))
+		}
 		a.win.Show()
 		a.win.Focus()
+		if commit != "" {
+			a.focusCommit(commit)
+		}
 		return
 	}
 	title := repo.Name() + " — MyGit"
@@ -162,6 +196,7 @@ func open(repo *git.Repo) {
 		title = repo.Name() + " — " + hostName(repo.Host())
 	}
 	a := newApp(repo)
+	a.pendingCommit = commit
 	a.win = mygo.NewWindow(customTitleBar(mygo.WindowOptions{
 		Title:     title,
 		Width:     1200,
