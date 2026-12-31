@@ -6833,3 +6833,153 @@ func DetailTabFiles() string { return In(i18n.Locale()).DetailTabFiles() }
 func (msgs Messages) DetailTabFiles() string {
 	return Catalog.Format(msgs.locale, "detailTabFiles", nil)
 }
+
+// Minimize says "Minimize"
+// in the language the app shows.
+func Minimize() string { return In(i18n.Locale()).Minimize() }
+
+// Minimize says "Minimize"
+// in the language of msgs.
+func (msgs Messages) Minimize() string {
+	return Catalog.Format(msgs.locale, "minimize", nil)
+}
+
+// Maximize says "Maximize"
+// in the language the app shows.
+func Maximize() string { return In(i18n.Locale()).Maximize() }
+
+// Maximize says "Maximize"
+// in the language of msgs.
+func (msgs Messages) Maximize() string {
+	return Catalog.Format(msgs.locale, "maximize", nil)
+}
+
+// Restore says "Restore Down"
+// in the language the app shows.
+func Restore() string { return In(i18n.Locale()).Restore() }
+
+// Restore says "Restore Down"
+// in the language of msgs.
+func (msgs Messages) Restore() string {
+	return Catalog.Format(msgs.locale, "restore", nil)
+}
+
+// SystemSettings says "System Settings"
+// in the language the app shows.
+func SystemSettings() string { return In(i18n.Locale()).SystemSettings() }
+
+// SystemSettings says "System Settings"
+// in the language of msgs.
+func (msgs Messages) SystemSettings() string {
+	return Catalog.Format(msgs.locale, "systemSettings", nil)
+}
+
+// AlwaysOnTop says "Always on Top"
+// in the language the app shows.
+func AlwaysOnTop() string { return In(i18n.Locale()).AlwaysOnTop() }
+
+// AlwaysOnTop says "Always on Top"
+// in the language of msgs.
+func (msgs Messages) AlwaysOnTop() string {
+	return Catalog.Format(msgs.locale, "alwaysOnTop", nil)
+}
+
+// WindowLeft says "Snap Left"
+// in the language the app shows.
+func WindowLeft() string { return In(i18n.Locale()).WindowLeft() }
+
+// WindowLeft says "Snap Left"
+// in the language of msgs.
+func (msgs Messages) WindowLeft() string {
+	return Catalog.Format(msgs.locale, "windowLeft", nil)
+}
+
+// WindowRight says "Snap Right"
+// in the language the app shows.
+func WindowRight() string { return In(i18n.Locale()).WindowRight() }
+
+// WindowRight says "Snap Right"
+// in the language of msgs.
+func (msgs Messages) WindowRight() string {
+	return Catalog.Format(msgs.locale, "windowRight", nil)
+}
+
+// WindowTop says "Snap Top"
+// in the language the app shows.
+func WindowTop() string { return In(i18n.Locale()).WindowTop() }
+
+// WindowTop says "Snap Top"
+// in the language of msgs.
+func (msgs Messages) WindowTop() string {
+	return Catalog.Format(msgs.locale, "windowTop", nil)
+}
+
+// WindowBottom says "Snap Bottom"
+// in the language the app shows.
+func WindowBottom() string { return In(i18n.Locale()).WindowBottom() }
+
+// WindowBottom says "Snap Bottom"
+// in the language of msgs.
+func (msgs Messages) WindowBottom() string {
+	return Catalog.Format(msgs.locale, "windowBottom", nil)
+}
+
+// WindowSmall says "Small Window"
+// in the language the app shows.
+func WindowSmall() string { return In(i18n.Locale()).WindowSmall() }
+
+// WindowSmall says "Small Window"
+// in the language of msgs.
+func (msgs Messages) WindowSmall() string {
+	return Catalog.Format(msgs.locale, "windowSmall", nil)
+}
+
+// WindowLarge says "Large Window"
+// in the language the app shows.
+func WindowLarge() string { return In(i18n.Locale()).WindowLarge() }
+
+// WindowLarge says "Large Window"
+// in the language of msgs.
+func (msgs Messages) WindowLarge() string {
+	return Catalog.Format(msgs.locale, "windowLarge", nil)
+}
+
+// ThemeAuto says "Automatic Theme (Follow System)"
+// in the language the app shows.
+func ThemeAuto() string { return In(i18n.Locale()).ThemeAuto() }
+
+// ThemeAuto says "Automatic Theme (Follow System)"
+// in the language of msgs.
+func (msgs Messages) ThemeAuto() string {
+	return Catalog.Format(msgs.locale, "themeAuto", nil)
+}
+
+// ThemeLightTip says "Light Theme"
+// in the language the app shows.
+func ThemeLightTip() string { return In(i18n.Locale()).ThemeLightTip() }
+
+// ThemeLightTip says "Light Theme"
+// in the language of msgs.
+func (msgs Messages) ThemeLightTip() string {
+	return Catalog.Format(msgs.locale, "themeLightTip", nil)
+}
+
+// ThemeDarkTip says "Dark Theme"
+// in the language the app shows.
+func ThemeDarkTip() string { return In(i18n.Locale()).ThemeDarkTip() }
+
+// ThemeDarkTip says "Dark Theme"
+// in the language of msgs.
+func (msgs Messages) ThemeDarkTip() string {
+	return Catalog.Format(msgs.locale, "themeDarkTip", nil)
+}
+
+// CloseWindow says "Close window"
+// in the language the app shows.
+func CloseWindow() string { return In(i18n.Locale()).CloseWindow() }
+
+// CloseWindow says "Close window"
+// in the language of msgs.
+func (msgs Messages) CloseWindow() string {
+	return Catalog.Format(msgs.locale, "closeWindow", nil)
+}

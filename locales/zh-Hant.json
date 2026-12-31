@@ -675,5 +675,20 @@
   "settingsTabGeneral": "一般",
   "settingsTabView": "檢視與差異",
   "detailTabMessage": "提交資訊",
-  "detailTabFiles": "變更檔案"
+  "detailTabFiles": "變更檔案",
+  "minimize": "最小化",
+  "maximize": "最大化",
+  "restore": "向下還原",
+  "systemSettings": "系統設定",
+  "alwaysOnTop": "置頂顯示",
+  "windowLeft": "靠左顯示",
+  "windowRight": "靠右顯示",
+  "windowTop": "靠上顯示",
+  "windowBottom": "靠下顯示",
+  "windowSmall": "小視窗顯示",
+  "windowLarge": "大視窗顯示",
+  "themeAuto": "自動主題（跟隨系統）",
+  "themeLightTip": "淺色主題",
+  "themeDarkTip": "深色主題",
+  "closeWindow": "關閉視窗"
 }

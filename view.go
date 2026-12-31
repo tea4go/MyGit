@@ -130,7 +130,13 @@ func (a *app) remoteBadge(c *ui.Context) {
 func (a *app) toolbar(c *ui.Context) {
 	t := c.Theme()
 	st := a.status
-	titleBar(c).Background(t.Surface).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
+	var bar ui.Element
+	if macOS {
+		bar = titleBar(c)
+	} else {
+		bar = titleBarWithControls(c)
+	}
+	bar.Background(t.Surface).BorderWidth(0, 0, 1, 0).BorderColor(t.Border).Children(func() {
 		ui.Image(c, icon).Size(uiDim(22), uiDim(22))
 		// Where the sidebar meets the window, so that its way back stays
 		// in view while it is away.
@@ -268,6 +274,9 @@ func (a *app) toolbar(c *ui.Context) {
 			compact = true // the repository menu is always an icon
 			asIconBtn("props", loc.Repository(), "", loc.Repository(), false, a.repoMenu)
 		})
+		if !macOS {
+			a.windowCaptionButtons(c)
+		}
 	})
 }
 

@@ -213,7 +213,7 @@ func openWithOptions(repo *git.Repo, opts openOptions) {
 	if opts.noSidebar {
 		a.setSidebarHidden(true)
 	}
-	a.win = mygo.NewWindow(customTitleBar(mygo.WindowOptions{
+	a.win = mygo.NewWindow(customTitleBarWithControls(mygo.WindowOptions{
 		Title:     title,
 		Width:     1200,
 		Height:    800,
