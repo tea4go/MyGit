@@ -158,9 +158,23 @@ func (a *app) toolbar(c *ui.Context) {
 			ui.Text(c, a.busy+"…").TextColor(t.TextMuted)
 		}
 		idle := a.busy == ""
+		w, _ := c.Size()
+		compact := w < 1000 // too narrow for the labels: icons only
+		toolBtn := func(name, label, tip string, disabled bool, menu func(m *ui.Menu)) bool {
+			b := ui.ButtonBase(c.Key("tb-" + name)).Size(uiDim(28), uiDim(28)).Radius(uiDim(5)).Center().Tooltip(tip).Label(label).Cursor(ui.CursorPointer).Disabled(disabled)
+			if b.Hovered() {
+				b.Background(t.Text.Alpha(0.12))
+			}
+			b.Children(func() { ui.Icon(c, icons[name]).Size(uiDim(16), uiDim(16)).TextColor(t.Text) })
+			if menu != nil {
+				b.Menu(menu)
+				return false
+			}
+			return b.Clicked()
+		}
 		buttons := map[string]func(){
 			"fetch": func() {
-				ui.Button(c, loc.Fetch()+" ▾").Label(loc.Fetch()).Disabled(!idle).Menu(func(m *ui.Menu) {
+				fetchMenu := func(m *ui.Menu) {
 					if m.Item(loc.FetchAll()).Chosen() {
 						a.run(loc.OpFetch(), a.repo.Fetch, nil)
 					}
@@ -172,7 +186,12 @@ func (a *app) toolbar(c *ui.Context) {
 							}
 						}
 					}
-				})
+				}
+				if compact {
+					toolBtn("download", loc.Fetch(), loc.Fetch(), !idle, fetchMenu)
+					return
+				}
+				ui.Button(c, loc.Fetch()+" ▾").Label(loc.Fetch()).Disabled(!idle).Menu(fetchMenu)
 			},
 		}
 		// The commits there are to pull and to push, on the buttons that
@@ -193,17 +212,28 @@ func (a *app) toolbar(c *ui.Context) {
 		}
 		canPull := idle && st.Upstream != ""
 		buttons["pull"] = func() {
-			ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!canPull).Menu(func(m *ui.Menu) {
+			pullMenu := func(m *ui.Menu) {
 				if m.Item(loc.PullFF()).Chosen() {
 					pull(git.PullFastForward)
 				}
 				if m.Item(loc.PullRebase()).Chosen() {
 					pull(git.PullRebase)
 				}
-			})
+			}
+			if compact {
+				toolBtn("arrow-down-to-line", loc.Pull(), pullTip, !canPull, pullMenu)
+				return
+			}
+			ui.Button(c, pullText+" ▾").Label(loc.Pull()).Tooltip(pullTip).Disabled(!canPull).Menu(pullMenu)
 		}
 		// The pull most made, at a click beside the others (#63).
 		buttons["pullMerge"] = func() {
+			if compact {
+				if toolBtn("git-merge", loc.PullMerge(), loc.PullMergeTooltip(), !canPull, nil) {
+					pull(git.PullMerge)
+				}
+				return
+			}
 			if ui.Button(c, loc.PullMerge()).Tooltip(loc.PullMergeTooltip()).Disabled(!canPull).Clicked() {
 				pull(git.PullMerge)
 			}
@@ -213,11 +243,23 @@ func (a *app) toolbar(c *ui.Context) {
 			pushTip = loc.CommitsToPush(st.Ahead) + " · " + pushTip
 		}
 		buttons["push"] = func() {
+			if compact {
+				if toolBtn("upload", loc.PushMenu(), pushTip, !idle || st.Branch == "", nil) {
+					a.openPush()
+				}
+				return
+			}
 			if ui.Button(c, pushText).Label(loc.PushMenu()).Tooltip(pushTip).Disabled(!idle || st.Branch == "").Clicked() {
 				a.openPush()
 			}
 		}
 		buttons["refresh"] = func() {
+			if compact {
+				if toolBtn("refresh", loc.Refresh(), loc.Refresh()+" · "+shortcut("R"), false, nil) {
+					a.refresh()
+				}
+				return
+			}
 			if ui.Button(c, loc.Refresh()).Tooltip(shortcut("R")).Clicked() {
 				a.refresh()
 			}

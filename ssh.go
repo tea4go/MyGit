@@ -99,7 +99,7 @@ func sshDialer() remote.SSH {
 	cache, _ := os.UserCacheDir()
 	store := remote.Store{
 		Dir:     filepath.Join(cache, "MyGit", "helper", mygo.App.Version()),
-		BaseURL: "https://github.com/Binaryify/MyGit/releases/download/v" + mygo.App.Version(),
+		BaseURL: "https://github.com/tea4go/MyGit/releases/download/v" + mygo.App.Version(),
 	}
 	if dir := os.Getenv("MYGIT_HELPER_DIR"); dir != "" { // helpers built here, to try them
 		store.Dir = dir
