@@ -1881,5 +1881,20 @@
   "settingsTabGeneral": "General",
   "settingsTabView": "View & Diff",
   "detailTabMessage": "Commit Message",
-  "detailTabFiles": "Changed Files"
+  "detailTabFiles": "Changed Files",
+  "minimize": "Minimize",
+  "maximize": "Maximize",
+  "restore": "Restore Down",
+  "systemSettings": "System Settings",
+  "alwaysOnTop": "Always on Top",
+  "windowLeft": "Snap Left",
+  "windowRight": "Snap Right",
+  "windowTop": "Snap Top",
+  "windowBottom": "Snap Bottom",
+  "windowSmall": "Small Window",
+  "windowLarge": "Large Window",
+  "themeAuto": "Automatic Theme (Follow System)",
+  "themeLightTip": "Light Theme",
+  "themeDarkTip": "Dark Theme",
+  "closeWindow": "Close window"
 }

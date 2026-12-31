@@ -22,11 +22,12 @@ import (
 // its sync in the sidebar, one under the other, and the history and the
 // diffs of the one worked in last beside them.
 type workspace struct {
-	host, dir string // the folder, on host, "" for this computer
-	apps      []*app // a repository each
-	active    int
-	closed    map[string]bool // the repositories folded away, by folder
-	win       *mygo.Window
+	host, dir  string // the folder, on host, "" for this computer
+	apps       []*app // a repository each
+	active     int
+	closed     map[string]bool // the repositories folded away, by folder
+	windowMenu windowMenuState
+	win        *mygo.Window
 }
 
 // workspaces are the workspaces' windows, by folder.
@@ -278,7 +279,7 @@ func openWorkspace(host, dir string, repos []*git.Repo) {
 			break
 		}
 	}
-	ws.win = mygo.NewWindow(customTitleBar(mygo.WindowOptions{
+	ws.win = mygo.NewWindow(customTitleBarWithControls(mygo.WindowOptions{
 		Title:     title,
 		Width:     1200,
 		Height:    800,

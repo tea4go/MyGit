@@ -30,6 +30,16 @@ func customTitleBar(o mygo.WindowOptions) mygo.WindowOptions {
 	return o
 }
 
+// customTitleBarWithControls draws the caption buttons in the view on
+// Windows and Linux, while macOS keeps its traffic lights.
+func customTitleBarWithControls(o mygo.WindowOptions) mygo.WindowOptions {
+	o = customTitleBar(o)
+	if !macOS {
+		o.HideWindowButtons = true
+	}
+	return o
+}
+
 // dropMenuBar takes the menu bar off a window on Linux and Windows, where
 // it would sit under the title bar the view draws: its items are in the
 // window's own menu. macOS keeps its menu at the top of the screen.
@@ -43,16 +53,26 @@ func dropMenuBar(w *mygo.Window) {
 // controls, that drags the window and zooms it on a double click.
 func titleBar(c *ui.Context) ui.Element {
 	bar := c.TitleBar()
+	return titleBarPadded(c, bar.Right+8)
+}
+
+// titleBarWithControls leaves the caption buttons at the window's edge.
+func titleBarWithControls(c *ui.Context) ui.Element {
+	return titleBarPadded(c, 0)
+}
+
+func titleBarPadded(c *ui.Context, right float32) ui.Element {
+	bar := c.TitleBar()
 	left := float32(12)
 	if bar.Left > 0 {
 		left = bar.Left + 8
 	}
 	if prefs.UIFontSize <= 0 {
-		return ui.Row(c).Height(max(bar.Height, titleBarHeight)).Padding(0, bar.Right+8, 0, left).
+		return ui.Row(c).Height(max(bar.Height, titleBarHeight)).Padding(0, right, 0, left).
 			Gap(8).AlignItems(ui.Center).DragWindow()
 	}
 	padY := max(float32(4), uiDim(3))
-	return ui.Row(c).MinHeight(max(bar.Height, titleBarMinHeight())).Padding(padY, bar.Right+8, padY, left).
+	return ui.Row(c).MinHeight(max(bar.Height, titleBarMinHeight())).Padding(padY, right, padY, left).
 		Gap(uiDim(8)).AlignItems(ui.Center).DragWindow()
 }
 

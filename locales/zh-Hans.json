@@ -675,5 +675,20 @@
   "settingsTabGeneral": "常规",
   "settingsTabView": "视图与差异",
   "detailTabMessage": "提交信息",
-  "detailTabFiles": "变更文件"
+  "detailTabFiles": "变更文件",
+  "minimize": "最小化",
+  "maximize": "最大化",
+  "restore": "向下还原",
+  "systemSettings": "系统配置",
+  "alwaysOnTop": "置顶显示",
+  "windowLeft": "靠左显示",
+  "windowRight": "靠右显示",
+  "windowTop": "靠上显示",
+  "windowBottom": "靠下显示",
+  "windowSmall": "小窗口显示",
+  "windowLarge": "大窗口显示",
+  "themeAuto": "自动主题（跟随系统）",
+  "themeLightTip": "浅色主题",
+  "themeDarkTip": "深色主题",
+  "closeWindow": "关闭窗口"
 }
