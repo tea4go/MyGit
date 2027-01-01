@@ -103,6 +103,7 @@
   "branchesWorktrees": "工作树",
   "worktreeSubmodule": "submodule",
   "worktreeNew": "在新工作树中检出…",
+  "worktreeNoPath": "（无）",
   "worktreeOpen": "在新窗口中打开",
   "worktreeRemove": "删除工作树",
   "worktreeRemoveTitle": "仍要删除工作树 {name}？",

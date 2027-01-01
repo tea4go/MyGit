@@ -1070,6 +1070,16 @@ func (msgs Messages) WorktreeNew() string {
 	return Catalog.Format(msgs.locale, "worktreeNew", nil)
 }
 
+// WorktreeNoPath says "(none)"
+// in the language the app shows.
+func WorktreeNoPath() string { return In(i18n.Locale()).WorktreeNoPath() }
+
+// WorktreeNoPath says "(none)"
+// in the language of msgs.
+func (msgs Messages) WorktreeNoPath() string {
+	return Catalog.Format(msgs.locale, "worktreeNoPath", nil)
+}
+
 // WorktreeOpen says "Open in New Window"
 // in the language the app shows.
 func WorktreeOpen() string { return In(i18n.Locale()).WorktreeOpen() }

@@ -50,28 +50,73 @@ func (a *app) loadWorktrees() {
 // worktreeItems are what a working tree's menu does with it.
 func (a *app) worktreeItems(m *ui.Menu, w git.Worktree) {
 	current := w.Dir == a.repo.Dir
-	if !current && a.chose(m.Item(loc.WorktreeOpen())) {
-		a.openWorktree(w.Dir)
+	if !w.Prunable {
+		if !current && a.chose(m.Item(loc.WorktreeOpen())) {
+			a.openWorktree(w.Dir)
+		}
+		if a.chose(m.Item(loc.CopyPath())) {
+			mygo.Clipboard.WriteText(w.Dir)
+		}
+		a.copyUnixPathItem(m, w.Dir)
 	}
-	if a.chose(m.Item(loc.CopyPath())) {
-		mygo.Clipboard.WriteText(w.Dir)
-	}
-	a.copyUnixPathItem(m, w.Dir)
 	if !w.Main && !current {
-		m.Separator()
+		if !w.Prunable {
+			m.Separator()
+		}
 		if a.chose(m.Item(loc.WorktreeRemove())) {
 			a.removeWorktree(w.Dir)
 		}
 	}
 }
 
-// worktreeNote is what a working tree's row says beside its folder: the
-// branch checked out there, or the commit.
-func worktreeNote(w git.Worktree) string {
-	if w.Branch != "" {
-		return w.Branch
+// worktreeRow keeps the menu on the whole row and the common actions
+// alongside the branch (or the commit when HEAD is detached).
+func (a *app) worktreeRow(c *ui.Context, w git.Worktree) {
+	t := c.Theme()
+	current := w.Dir == a.repo.Dir
+	name := cmp.Or(w.Branch, shortRev(w.Head))
+	dir := w.Dir
+	missing := dir == "" || dir == "."
+	if missing || w.Prunable {
+		dir = loc.WorktreeNoPath()
 	}
-	return shortRev(w.Head)
+	indent := uiDim(12) + 6
+	row := ui.ButtonBase(c.Key("worktree"+w.Dir+"\x00"+name)).Column().AlignItems(ui.Stretch).
+		Padding(2, 8, 4, 8).Radius(5).Label(name).Disabled(missing)
+	if row.Hovered() {
+		row.Background(t.Text.Alpha(0.08))
+	}
+	row.Children(func() {
+		ui.Row(c).AlignItems(ui.Center).Children(func() {
+			mark := ""
+			if current {
+				mark = "✓"
+			}
+			ui.Text(c, mark).Width(indent).TextColor(t.Accent)
+			ui.Text(c, name).Grow(1).Basis(0).SingleLine().Tooltip(name)
+			action := func(icon, label string, disabled bool) bool {
+				if !iconBase(c, icon, label, label, false).Disabled(disabled).Clicked() {
+					return false
+				}
+				a.branchesOpen = false
+				return true
+			}
+			if action("open", loc.WorktreeOpen(), current || w.Prunable) {
+				a.openWorktree(w.Dir)
+			}
+			if action("copy", loc.CopyPath(), w.Prunable) {
+				c.WriteClipboard(w.Dir)
+			}
+			if action("trash", loc.WorktreeRemove(), current || w.Main) {
+				a.removeWorktree(w.Dir)
+			}
+		})
+		ui.Text(c, dir).Padding(0, 0, 0, indent).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine().Tooltip(dir)
+	})
+	if !missing {
+		items := func(m *ui.Menu) { a.worktreeItems(m, w) }
+		row.Menu(items).ContextMenu(items)
+	}
 }
 
 // openWorktree opens a working tree of the repository in its window.

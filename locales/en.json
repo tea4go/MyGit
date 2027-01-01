@@ -382,6 +382,7 @@
   "branchesWorktrees": "Worktrees",
   "worktreeSubmodule": "submodule",
   "worktreeNew": "Check Out in New Worktree…",
+  "worktreeNoPath": "(none)",
   "worktreeOpen": "Open in New Window",
   "worktreeRemove": "Remove Worktree",
   "worktreeRemoveTitle": "Remove worktree {name} anyway?",

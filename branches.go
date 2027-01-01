@@ -249,12 +249,7 @@ func (a *app) branchesButton(c *ui.Context, label string) {
 				}
 				if len(trees) > 0 && sectionHeader(c, "worktrees", title, len(trees), q != "") {
 					for _, w := range trees {
-						ui.Box(c.Key("worktree" + w.Dir)).Children(func() {
-							current := w.Dir == a.repo.Dir
-							items := func(m *ui.Menu) { a.worktreeItems(m, w) }
-							branchRowElement(c, path.Base(filepath.ToSlash(w.Dir)), shortWorktreeNote(worktreeNote(w)), current).Tooltip(w.Dir).
-								Menu(items).ContextMenu(items)
-						})
+						a.worktreeRow(c, w)
 					}
 				}
 				if len(local)+len(remote)+len(tags)+len(trees) == 0 {
@@ -312,16 +307,6 @@ func branchNewRow(c *ui.Context, name string) bool {
 		ui.Text(c, name).SingleLine()
 	})
 	return row.Clicked()
-}
-
-// shortWorktreeNote trims a worktree's branch name to 15 characters for
-// the worktree list, with an ellipsis when cut.
-func shortWorktreeNote(note string) string {
-	r := []rune(note)
-	if len(r) <= 15 {
-		return note
-	}
-	return string(r[:15]) + "…"
 }
 
 // currentNote says a row is the current one.

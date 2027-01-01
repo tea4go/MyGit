@@ -1490,6 +1490,43 @@ func TestTagsInBranchesPopover(t *testing.T) {
 	}
 }
 
+func TestWorktreeRow(t *testing.T) {
+	a := &app{repo: &git.Repo{Dir: "/repo"}, branchesOpen: true}
+	w := git.Worktree{Branch: "task/a-long-branch-name", Dir: "/repo", Main: true}
+	tt := ui.NewTester(func(c *ui.Context) { a.worktreeRow(c, w) }, 320, 60)
+	dir, ok := tt.Find(w.Dir)
+	if !ok || !tt.HasText(w.Branch) {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	var right float32
+	for _, label := range []string{loc.WorktreeOpen(), loc.CopyPath(), loc.WorktreeRemove()} {
+		r, ok := tt.Find(label)
+		if !ok || r.X < right || r.Y+r.H > dir.Y {
+			t.Fatalf("button %q at %+v, path at %+v", label, r, dir)
+		}
+		right = r.X + r.W
+		if label != loc.CopyPath() {
+			tt.ClickAt(r.X+r.W/2, r.Y+r.H/2)
+			if !a.branchesOpen || len(tt.Menu()) != 0 {
+				t.Fatalf("disabled button %q took a click", label)
+			}
+		}
+	}
+	if err := tt.Click(loc.CopyPath()); err != nil || tt.Clipboard() != w.Dir || a.branchesOpen {
+		t.Fatalf("copy path: %v, clipboard %q", err, tt.Clipboard())
+	}
+	w.Dir = ""
+	tt.Frame()
+	if !tt.HasText("（无）") {
+		t.Fatalf("no path: %q", tt.Texts())
+	}
+	w = git.Worktree{Dir: "/missing", Branch: "topic", Prunable: true}
+	tt.Frame()
+	if err := tt.Click(loc.WorktreeNoPath()); err != nil || !slices.Equal(tt.Menu(), []string{loc.WorktreeRemove()}) {
+		t.Fatalf("missing worktree: %v, menu %q", err, tt.Menu())
+	}
+}
+
 // A branch checked out in a new worktree from its menu opens in a window
 // of its own, and the popover lists the worktrees, each with its menu:
 // removing one with a file in it asks first.
@@ -1527,17 +1564,30 @@ func TestWorktreesInBranchesPopover(t *testing.T) {
 	}
 	tt.click(t, "分支")
 	tt.settle()
-	if !tt.HasText(loc.BranchesWorktrees()) || !tt.HasText(filepath.Base(want)) {
+	if !tt.HasText(loc.BranchesWorktrees()) || !tt.HasText(want) {
 		t.Fatalf("texts %q", tt.Texts())
 	}
 	if err := os.WriteFile(filepath.Join(want, "new.txt"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	branchRow(loc.BranchesWorktrees(), 1)
-	if err := tt.ChooseMenuItem(loc.WorktreeRemove()); err != nil {
-		t.Fatalf("%v; menu %q", err, tt.Menu())
+	if err := tt.Click(want); err != nil {
+		t.Fatal(err)
 	}
-	tt.settle()
+	if !slices.Contains(tt.Menu(), loc.WorktreeRemove()) {
+		t.Fatalf("menu %q", tt.Menu())
+	}
+	tt.CloseMenu()
+	// Filter out the main worktree so the buttons belong to feature.
+	tt.a.branchFilter = "feature"
+	tt.Frame()
+	tt.click(t, loc.WorktreeOpen())
+	if len(opened) != 2 || opened[1] != want {
+		t.Fatalf("opened %q", opened)
+	}
+	tt.click(t, loc.Branches())
+	tt.a.branchFilter = "feature"
+	tt.Frame()
+	tt.click(t, loc.WorktreeRemove())
 	if !tt.a.confirm.open {
 		t.Fatalf("didn't ask; error %q", tt.a.errMsg)
 	}

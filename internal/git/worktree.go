@@ -9,10 +9,11 @@ import (
 // Worktree is a working tree of the repository, as git worktree list
 // tells them, the main one first.
 type Worktree struct {
-	Dir    string
-	Branch string // checked out there, "" when its HEAD is detached
-	Head   string // the commit checked out
-	Main   bool   // the repository's own working tree, which can't be removed
+	Dir      string
+	Branch   string // checked out there, "" when its HEAD is detached
+	Head     string // the commit checked out
+	Main     bool   // the repository's own working tree, which can't be removed
+	Prunable bool   // Git no longer finds a valid working tree at Dir
 }
 
 // Worktrees are the repository's working trees. A submodule's main one,
@@ -32,6 +33,8 @@ func (r *Repo) Worktrees(ctx context.Context) ([]Worktree, error) {
 		case len(trees) == 0:
 		case k == "HEAD":
 			trees[len(trees)-1].Head = v
+		case k == "prunable":
+			trees[len(trees)-1].Prunable = true
 		case k == "branch":
 			trees[len(trees)-1].Branch = strings.TrimPrefix(v, "refs/heads/")
 		}

@@ -654,6 +654,17 @@ func TestWorktrees(t *testing.T) {
 	if again, _ := other.Worktrees(ctx); len(again) != 2 || again[0].Dir != r.Dir {
 		t.Fatalf("from the linked one %+v", again)
 	}
+	// A worktree moved outside Git still lists its old directory.
+	moved := filepath.Join(t.TempDir(), "moved")
+	if err := os.Rename(other.Dir, moved); err != nil {
+		t.Fatal(err)
+	}
+	if stale, err := r.Worktrees(ctx); err != nil || len(stale) != 2 || !stale[1].Prunable || stale[1].Dir != other.Dir {
+		t.Fatalf("missing worktree %+v, %v", stale, err)
+	}
+	if err := os.Rename(moved, other.Dir); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.WriteFile(filepath.Join(other.Dir, "new.txt"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
