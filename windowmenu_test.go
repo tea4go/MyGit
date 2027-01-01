@@ -77,27 +77,27 @@ func TestWindowMenuHoverAndLayout(t *testing.T) {
 		"large":       windowMenuRect(t, tt, loc.WindowLarge()),
 	}
 	innerX, innerY := entries["theme-auto"].X, entries["theme-auto"].Y
-	check := func(name string, col, row int) {
+	check := func(name string, col, row int, offsetX, offsetY float32) {
 		t.Helper()
 		r := entries[name]
-		wantX := innerX + float32([]int{0, 43, 77, 111, 154}[col])
-		wantY := innerY + float32(row*34)
+		wantX := innerX + float32([]int{0, 43, 77, 111, 154}[col]) + offsetX
+		wantY := innerY + float32(row*34) + offsetY
 		if r.W != 34 || r.H != 34 || !near(r.X, wantX) || !near(r.Y, wantY) {
 			t.Errorf("%s at %+v, want 34x34 at (%.1f, %.1f)", name, r, wantX, wantY)
 		}
 	}
-	check("theme-auto", 0, 0)
-	check("theme-light", 0, 1)
-	check("theme-dark", 0, 2)
-	check("sidebar", 1, 0)
-	check("top", 2, 0)
-	check("settings", 3, 0)
-	check("topmost", 4, 0)
-	check("left", 1, 1)
-	check("right", 3, 1)
-	check("small", 4, 1)
-	check("bottom", 2, 2)
-	check("large", 4, 2)
+	check("theme-auto", 0, 0, 0, 0)
+	check("theme-light", 0, 1, 0, 0)
+	check("theme-dark", 0, 2, 0, 0)
+	check("sidebar", 1, 0, 0, 0)
+	check("top", 2, 0, 0, 20)
+	check("settings", 3, 0, 0, 0)
+	check("topmost", 4, 0, 0, 0)
+	check("left", 1, 1, 10, 10)
+	check("right", 3, 1, -10, 10)
+	check("small", 4, 1, 0, 0)
+	check("bottom", 2, 2, 0, 0)
+	check("large", 4, 2, 0, 0)
 
 	maxRight, maxBottom := maxR.X+maxR.W, maxR.Y+maxR.H
 	if !near(innerX+188+5, maxRight) {

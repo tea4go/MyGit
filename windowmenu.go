@@ -200,7 +200,7 @@ func (s *windowMenuState) panel(c *ui.Context, a *app) ui.Element {
 			s.button(c, t, "window-top", loc.WindowTop(), loc.WindowTop(), "window-snap-top", 4, 1, func() {
 				placeWindow(a.win, snapTop)
 				s.close()
-			})
+			}).Translate(0, 20)
 			s.button(c, t, "window-settings", loc.SystemSettings(), loc.SystemSettings(), "window-settings", 5, 1, func() {
 				a.settings.open = true
 				s.close()
@@ -208,11 +208,11 @@ func (s *windowMenuState) panel(c *ui.Context, a *app) ui.Element {
 			s.button(c, t, "window-left", loc.WindowLeft(), loc.WindowLeft(), "window-snap-left", 3, 2, func() {
 				placeWindow(a.win, snapLeft)
 				s.close()
-			})
+			}).Translate(10, 10)
 			s.button(c, t, "window-right", loc.WindowRight(), loc.WindowRight(), "window-snap-right", 5, 2, func() {
 				placeWindow(a.win, snapRight)
 				s.close()
-			})
+			}).Translate(-10, 10)
 			s.button(c, t, "window-bottom", loc.WindowBottom(), loc.WindowBottom(), "window-snap-bottom", 4, 3, func() {
 				placeWindow(a.win, snapBottom)
 				s.close()
@@ -267,7 +267,7 @@ func (s *windowMenuState) topmostButton(c *ui.Context, t *ui.Theme, a *app, col,
 	}
 }
 
-func (s *windowMenuState) button(c *ui.Context, t *ui.Theme, key, label, tip, icon string, col, row int, action func()) {
+func (s *windowMenuState) button(c *ui.Context, t *ui.Theme, key, label, tip, icon string, col, row int, action func()) ui.Element {
 	b := ui.ButtonBase(c.Key(key)).Size(windowMenuButtonSize, windowMenuButtonSize).Radius(6).TabStop(false).
 		Center().Cursor(ui.CursorPointer).Label(label).Tooltip(tip).
 		ColumnStart(col).RowStart(row).Shrink(0)
@@ -276,6 +276,7 @@ func (s *windowMenuState) button(c *ui.Context, t *ui.Theme, key, label, tip, ic
 		ui.Icon(c, windowMenuIcons[icon]).Size(windowMenuIconSize, windowMenuIconSize).TextColor(t.Text)
 	})
 	b.OnClick(action)
+	return b
 }
 
 func styleWindowMenuButton(b ui.Element, t *ui.Theme, selected bool) {
@@ -363,7 +364,8 @@ func buildWindowMenuIcons(pin, pinOn string) map[string]*ui.SVG {
 	raw := func(viewBox, attrs, body string) *ui.SVG {
 		return ui.MustParseSVG([]byte(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="` + viewBox + `" ` + attrs + `>` + body + `</svg>`))
 	}
-	const snap = `<g stroke-linecap="butt" stroke-linejoin="miter"><rect x="2" y="2" width="20" height="20"/><rect x="2" y="2" width="10" height="20" fill="currentColor" stroke="none"/></g>`
+	const snap = `<path d="M12 2H6.5A4.5 4.5 0 0 0 2 6.5v11A4.5 4.5 0 0 0 6.5 22H12z" fill="currentColor" stroke="none"/>` +
+		`<rect x="2" y="2" width="20" height="20" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/>`
 	return map[string]*ui.SVG{
 		"caption-minimize":   raw("0 0 10 10", `fill="none" stroke="currentColor" stroke-width="1"`, `<path d="M0 5h10"/>`),
 		"caption-maximize":   raw("0 0 10 10", `fill="none" stroke="currentColor" stroke-width="1"`, `<rect x="0.5" y="0.5" width="9" height="9"/>`),
