@@ -176,7 +176,17 @@ func (a *app) switchTo(b string) {
 // working trees the search matches, each with its menu. Enter switches to
 // the first local one.
 func (a *app) branchesButton(c *ui.Context, label string) {
-	b := ui.Button(c, label).Label(loc.Branches()).Tooltip(loc.BranchesTip())
+	t := c.Theme()
+	h := uiDim(28)
+	b := ui.ButtonBase(c).Label(loc.Branches()).Tooltip(loc.BranchesTip()).Cursor(ui.CursorPointer).
+		Height(h).Padding(0, 10).Radius(h * 0.15).Center().
+		BorderWidth(1).BorderColor(t.Border.Alpha(0))
+	if b.Hovered() {
+		b.BorderColor(t.Border)
+	}
+	b.Children(func() {
+		ui.Text(c, label).TextColor(t.Text).SingleLine()
+	})
 	if b.Clicked() {
 		a.branchesOpen, a.branchFilter = !a.branchesOpen, ""
 		if a.branchesOpen {
@@ -211,11 +221,11 @@ func (a *app) branchesButton(c *ui.Context, label string) {
 				a.branchesOpen = false
 				a.switchTo(local[0])
 			}
-			if branchRow(c, loc.BranchNew(), false) {
+			if branchNewRow(c, loc.BranchNew()) {
 				a.branchesOpen = false
 				a.newBranch("")
 			}
-			ui.Scroll(c).MaxHeight(420).Gap(1).Children(func() {
+			ui.Scroll(c).MaxHeight(420).Gap(1).Padding(0, scrollbarRoom, 0, 0).Children(func() {
 				// cur is the section's current one, checked: the current branch
 				// among the local ones.
 				section := func(kind, title string, names []string, cur string, items func(*ui.Menu, string)) {
@@ -242,7 +252,7 @@ func (a *app) branchesButton(c *ui.Context, label string) {
 						ui.Box(c.Key("worktree" + w.Dir)).Children(func() {
 							current := w.Dir == a.repo.Dir
 							items := func(m *ui.Menu) { a.worktreeItems(m, w) }
-							branchRowElement(c, path.Base(filepath.ToSlash(w.Dir)), worktreeNote(w), current).Tooltip(w.Dir).
+							branchRowElement(c, path.Base(filepath.ToSlash(w.Dir)), shortWorktreeNote(worktreeNote(w)), current).Tooltip(w.Dir).
 								Menu(items).ContextMenu(items)
 						})
 					}
@@ -262,12 +272,23 @@ func sectionHeader(c *ui.Context, kind, title string, n int, searching bool) boo
 	t := c.Theme()
 	open := searching || !prefs.FoldedBranches[kind]
 	icon := map[bool]string{true: "chevron-down", false: "chevron-right"}[open]
+	color := t.TextMuted
+	if t.Dark {
+		color = color.Mix(ui.Hex("#000000"), 0.2)
+	} else {
+		color = color.Mix(ui.Hex("#ffffff"), 0.2)
+	}
+	size := t.FontSize
+	if size <= 0 {
+		size = uiSize(12)
+	}
+	size *= 1.2
 	h := ui.ButtonBase(c.Key("section "+kind)).Padding(8, 8, 2, 4).Gap(4).AlignItems(ui.Center).Justify(ui.Start).
 		Label(title).Cursor(ui.CursorPointer)
 	h.Children(func() {
-		ui.Icon(c, icons[icon]).Size(uiDim(12), uiDim(12)).TextColor(t.TextMuted)
-		ui.Text(c, title).FontSize(uiSize(11)).Bold().TextColor(t.TextMuted)
-		ui.Text(c, fmt.Sprint(n)).FontSize(uiSize(11)).TextColor(t.TextMuted)
+		ui.Icon(c, icons[icon]).Size(uiDim(12), uiDim(12)).TextColor(color)
+		ui.Text(c, title).FontSize(size).Bold().TextColor(color)
+		ui.Text(c, fmt.Sprint(n)).FontSize(size).Bold().TextColor(color)
 	})
 	if h.Clicked() && !searching {
 		if prefs.FoldedBranches == nil {
@@ -279,10 +300,28 @@ func sectionHeader(c *ui.Context, kind, title string, n int, searching bool) boo
 	return open
 }
 
-// branchRow is a row of the branches' popover, the current branch's
-// checked; it reports a click.
-func branchRow(c *ui.Context, name string, current bool) bool {
-	return branchRowElement(c, name, currentNote(current), current).Clicked()
+// branchNewRow is the new branch row, its text starting where the
+// sections' chevrons do; it reports a click.
+func branchNewRow(c *ui.Context, name string) bool {
+	t := c.Theme()
+	row := ui.ButtonBase(c).Height(uiDim(26)).Padding(0, 8, 0, 4).Gap(6).Radius(5).AlignItems(ui.Center).Label(name)
+	if row.Hovered() {
+		row.Background(t.Text.Alpha(0.08))
+	}
+	row.Children(func() {
+		ui.Text(c, name).SingleLine()
+	})
+	return row.Clicked()
+}
+
+// shortWorktreeNote trims a worktree's branch name to 15 characters for
+// the worktree list, with an ellipsis when cut.
+func shortWorktreeNote(note string) string {
+	r := []rune(note)
+	if len(r) <= 15 {
+		return note
+	}
+	return string(r[:15]) + "…"
 }
 
 // currentNote says a row is the current one.
