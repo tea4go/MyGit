@@ -659,7 +659,7 @@ func TestWorktrees(t *testing.T) {
 	if err := os.Rename(other.Dir, moved); err != nil {
 		t.Fatal(err)
 	}
-	if stale, err := r.Worktrees(ctx); err != nil || len(stale) != 2 || !stale[1].Prunable || stale[1].Dir != other.Dir {
+	if stale, err := r.Worktrees(ctx); err != nil || len(stale) != 2 || !stale[1].Missing || stale[1].Dir != other.Dir {
 		t.Fatalf("missing worktree %+v, %v", stale, err)
 	}
 	if err := os.Rename(moved, other.Dir); err != nil {

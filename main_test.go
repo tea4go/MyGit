@@ -1520,7 +1520,7 @@ func TestWorktreeRow(t *testing.T) {
 	if !tt.HasText("（无）") {
 		t.Fatalf("no path: %q", tt.Texts())
 	}
-	w = git.Worktree{Dir: "/missing", Branch: "topic", Prunable: true}
+	w = git.Worktree{Dir: "/missing", Branch: "topic", Missing: true}
 	tt.Frame()
 	if err := tt.Click(loc.WorktreeNoPath()); err != nil || !slices.Equal(tt.Menu(), []string{loc.WorktreeRemove()}) {
 		t.Fatalf("missing worktree: %v, menu %q", err, tt.Menu())
@@ -1563,7 +1563,9 @@ func TestWorktreesInBranchesPopover(t *testing.T) {
 		t.Fatalf("opened %q", opened)
 	}
 	tt.click(t, "分支")
-	tt.settle()
+	// The local branch also shows this path. Match only the worktree.
+	tt.a.branchFilter = filepath.Base(want)
+	tt.Frame()
 	if !tt.HasText(loc.BranchesWorktrees()) || !tt.HasText(want) {
 		t.Fatalf("texts %q", tt.Texts())
 	}
@@ -1577,15 +1579,12 @@ func TestWorktreesInBranchesPopover(t *testing.T) {
 		t.Fatalf("menu %q", tt.Menu())
 	}
 	tt.CloseMenu()
-	// Filter out the main worktree so the buttons belong to feature.
-	tt.a.branchFilter = "feature"
-	tt.Frame()
 	tt.click(t, loc.WorktreeOpen())
 	if len(opened) != 2 || opened[1] != want {
 		t.Fatalf("opened %q", opened)
 	}
 	tt.click(t, loc.Branches())
-	tt.a.branchFilter = "feature"
+	tt.a.branchFilter = filepath.Base(want)
 	tt.Frame()
 	tt.click(t, loc.WorktreeRemove())
 	if !tt.a.confirm.open {

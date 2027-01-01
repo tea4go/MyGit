@@ -50,7 +50,7 @@ func (a *app) loadWorktrees() {
 // worktreeItems are what a working tree's menu does with it.
 func (a *app) worktreeItems(m *ui.Menu, w git.Worktree) {
 	current := w.Dir == a.repo.Dir
-	if !w.Prunable {
+	if !w.Missing {
 		if !current && a.chose(m.Item(loc.WorktreeOpen())) {
 			a.openWorktree(w.Dir)
 		}
@@ -60,7 +60,7 @@ func (a *app) worktreeItems(m *ui.Menu, w git.Worktree) {
 		a.copyUnixPathItem(m, w.Dir)
 	}
 	if !w.Main && !current {
-		if !w.Prunable {
+		if !w.Missing {
 			m.Separator()
 		}
 		if a.chose(m.Item(loc.WorktreeRemove())) {
@@ -76,13 +76,13 @@ func (a *app) worktreeRow(c *ui.Context, w git.Worktree) {
 	current := w.Dir == a.repo.Dir
 	name := cmp.Or(w.Branch, shortRev(w.Head))
 	dir := w.Dir
-	missing := dir == "" || dir == "."
-	if missing || w.Prunable {
+	noDir := dir == "" || dir == "."
+	if noDir || w.Missing {
 		dir = loc.WorktreeNoPath()
 	}
 	indent := uiDim(12) + 6
 	row := ui.ButtonBase(c.Key("worktree"+w.Dir+"\x00"+name)).Column().AlignItems(ui.Stretch).
-		Padding(2, 8, 4, 8).Radius(5).Label(name).Disabled(missing)
+		Padding(2, 8, 4, 8).Radius(5).Label(name).Disabled(noDir)
 	if row.Hovered() {
 		row.Background(t.Text.Alpha(0.08))
 	}
@@ -101,10 +101,10 @@ func (a *app) worktreeRow(c *ui.Context, w git.Worktree) {
 				a.branchesOpen = false
 				return true
 			}
-			if action("open", loc.WorktreeOpen(), current || w.Prunable) {
+			if action("open", loc.WorktreeOpen(), current || w.Missing) {
 				a.openWorktree(w.Dir)
 			}
-			if action("copy", loc.CopyPath(), w.Prunable) {
+			if action("copy", loc.CopyPath(), w.Missing) {
 				c.WriteClipboard(w.Dir)
 			}
 			if action("trash", loc.WorktreeRemove(), current || w.Main) {
@@ -113,7 +113,7 @@ func (a *app) worktreeRow(c *ui.Context, w git.Worktree) {
 		})
 		ui.Text(c, dir).Padding(0, 0, 0, indent).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine().Tooltip(dir)
 	})
-	if !missing {
+	if !noDir {
 		items := func(m *ui.Menu) { a.worktreeItems(m, w) }
 		row.Menu(items).ContextMenu(items)
 	}

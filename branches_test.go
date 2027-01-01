@@ -163,6 +163,58 @@ func TestScenarioDeleteRemoteBranchAsksForItsName(t *testing.T) {
 	}
 }
 
+func TestLocalBranchPaths(t *testing.T) {
+	tt := newTester(t)
+	tt.a.branchesOpen = true
+	refresh := func() {
+		t.Helper()
+		trees, err := tt.a.repo.Worktrees(context.Background())
+		if err != nil {
+			t.Fatal(err)
+		}
+		tt.a.worktrees = trees
+		tt.Frame()
+	}
+	refresh()
+	if !tt.HasText(tt.a.repo.Dir) || !tt.HasText("（无）") {
+		t.Fatalf("main and unchecked feature: %q", tt.Texts())
+	}
+	dir := filepath.Join(tt.a.repo.Dir, "linked tree")
+	if err := tt.a.repo.AddWorktree(context.Background(), dir, "feature", ""); err != nil {
+		t.Fatal(err)
+	}
+	refresh()
+	path, ok := tt.Find(dir)
+	current, found := tt.Find(loc.BranchCurrent())
+	if !found || !ok || path.Y >= current.Y || tt.HasText("（无）") {
+		t.Fatalf("linked feature: %q", tt.Texts())
+	}
+	if err := os.Rename(dir, dir+"-moved"); err != nil {
+		t.Fatal(err)
+	}
+	refresh()
+	missing, ok := tt.Find("（无）")
+	if !ok || missing.Y >= current.Y {
+		t.Fatalf("missing feature directory: %q", tt.Texts())
+	}
+}
+
+func TestLocalBranchSwitchButton(t *testing.T) {
+	tt := newTester(t)
+	tt.click(t, loc.Branches())
+	tt.a.branchFilter = "main"
+	tt.Frame()
+	if _, ok := tt.Find(loc.BranchSwitch()); ok {
+		t.Fatal("the current branch offers a switch button")
+	}
+	tt.a.branchFilter = "feature"
+	tt.Frame()
+	tt.click(t, loc.BranchSwitch())
+	if tt.a.branchesOpen || tt.a.status.Branch != "feature" {
+		t.Fatalf("open %v, branch %q, error %q", tt.a.branchesOpen, tt.a.status.Branch, tt.a.errMsg)
+	}
+}
+
 func TestBranchContextMenuMergeGroup(t *testing.T) {
 	tt := newTester(t)
 	tt.click(t, loc.Branches())

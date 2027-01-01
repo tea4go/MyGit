@@ -207,12 +207,14 @@ func (a *app) branchesButton(c *ui.Context, label string) {
 			return m
 		}
 		local, remote, tags := matching(a.branches), matching(a.remotes), matching(a.tags)
+		dirs := make(map[string]string, len(a.worktrees))
 		var trees []git.Worktree
-		if len(a.worktrees) > 1 { // the repository's own alone is no news
-			for _, w := range a.worktrees {
-				if match(path.Base(filepath.ToSlash(w.Dir))) || match(w.Branch) {
-					trees = append(trees, w)
-				}
+		for _, w := range a.worktrees {
+			if !w.Missing && w.Branch != "" && w.Dir != "" && w.Dir != "." {
+				dirs[w.Branch] = w.Dir
+			}
+			if len(a.worktrees) > 1 && (match(path.Base(filepath.ToSlash(w.Dir))) || match(w.Branch)) {
+				trees = append(trees, w)
 			}
 		}
 		ui.Column(c).Width(dialogWidth(c, uiDim(320))).Gap(4).Children(func() {
@@ -226,21 +228,24 @@ func (a *app) branchesButton(c *ui.Context, label string) {
 				a.newBranch("")
 			}
 			ui.Scroll(c).MaxHeight(420).Gap(1).Padding(0, scrollbarRoom, 0, 0).Children(func() {
-				// cur is the section's current one, checked: the current branch
-				// among the local ones.
-				section := func(kind, title string, names []string, cur string, items func(*ui.Menu, string)) {
+				if len(local) > 0 && sectionHeader(c, "local", loc.BranchesLocal(), len(local), q != "") {
+					for _, name := range local {
+						a.localBranchRow(c, name, dirs[name])
+					}
+				}
+				section := func(kind, title string, names []string, items func(*ui.Menu, string)) {
 					if len(names) == 0 || !sectionHeader(c, kind, title, len(names), q != "") {
 						return
 					}
 					for _, n := range names {
 						ui.Box(c.Key(title + n)).Children(func() {
-							branchMenuRow(c, n, n == cur, func(m *ui.Menu) { items(m, n) })
+							menu := func(m *ui.Menu) { items(m, n) }
+							branchRowElement(c, n, "", false).Menu(menu).ContextMenu(menu)
 						})
 					}
 				}
-				section("local", loc.BranchesLocal(), local, a.status.Branch, a.branchItems)
-				section("remote", loc.BranchesRemote(), remote, "", a.remoteItems)
-				section("tags", loc.BranchesTags(), tags, "", a.tagItems)
+				section("remote", loc.BranchesRemote(), remote, a.remoteItems)
+				section("tags", loc.BranchesTags(), tags, a.tagItems)
 				// A submodule's working trees are its own, apart from the
 				// superproject's.
 				title := loc.BranchesWorktrees()
@@ -309,14 +314,6 @@ func branchNewRow(c *ui.Context, name string) bool {
 	return row.Clicked()
 }
 
-// currentNote says a row is the current one.
-func currentNote(current bool) string {
-	if current {
-		return loc.BranchCurrent()
-	}
-	return ""
-}
-
 // branchRowElement is a row with name, checked when current, and a note
 // after it.
 func branchRowElement(c *ui.Context, name, note string, current bool) ui.Element {
@@ -339,10 +336,36 @@ func branchRowElement(c *ui.Context, name, note string, current bool) ui.Element
 	return row
 }
 
-// branchMenuRow is a branch's row, which opens its menu on a press, as a
-// menu button, and on a right click too, as a context menu.
-func branchMenuRow(c *ui.Context, name string, current bool, items func(*ui.Menu)) {
-	branchRowElement(c, name, currentNote(current), current).Menu(items).ContextMenu(items)
+func (a *app) localBranchRow(c *ui.Context, name, dir string) {
+	t := c.Theme()
+	current := name == a.status.Branch
+	if dir == "" {
+		dir = loc.WorktreeNoPath()
+	}
+	row := ui.ButtonBase(c.Key("local " + name)).Column().AlignItems(ui.Stretch).
+		Padding(0, 8, 4, 8).Radius(5).Label(name)
+	if row.Hovered() {
+		row.Background(t.Text.Alpha(0.08))
+	}
+	row.Children(func() {
+		ui.Row(c).Height(uiDim(26)).AlignItems(ui.Center).Gap(6).Children(func() {
+			mark := ""
+			if current {
+				mark = "✓"
+			}
+			ui.Text(c, mark).Width(uiDim(12)).TextColor(t.Accent)
+			ui.Text(c, name).SingleLine().Grow(1).Basis(0).Tooltip(name)
+			if current {
+				ui.Text(c, loc.BranchCurrent()).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine()
+			} else if iconButton(c, "switch", loc.BranchSwitch()) {
+				a.branchesOpen = false
+				a.switchTo(name)
+			}
+		})
+		ui.Text(c, dir).Padding(0, 0, 0, uiDim(12)+6).FontSize(uiSize(11)).TextColor(t.TextMuted).SingleLine().Tooltip(dir)
+	})
+	items := func(m *ui.Menu) { a.branchItems(m, name) }
+	row.Menu(items).ContextMenu(items)
 }
 
 // mergeItems merge a branch into the current one, or rebase the current
